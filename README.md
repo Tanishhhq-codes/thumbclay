@@ -176,6 +176,8 @@ cd package && npm install && npm test
 npx serve ../site
 ```
 
+`scripts/build.mjs` also writes a page for each object into `site/o`. `node scripts/og.mjs` draws their link previews.
+
 `scripts/shoot.py` photographs every object in every palette and needs Chrome, Playwright and Pillow.
 
 ---

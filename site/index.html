@@ -20,6 +20,8 @@
 <link rel="stylesheet" href="css/site.css">
 <script>try{const t=localStorage.getItem('thumbclay.theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <a class="skip" href="#library">Skip to the library</a>
@@ -130,7 +132,7 @@
 <div class="sheet" id="sheet" role="dialog" aria-label="Object" hidden>
   <thumb-clay id="sheetpic" name="robot" size="84" motion="idle" press></thumb-clay>
   <div class="what"><h3 id="sheetname"></h3><code id="sheetcode"></code></div>
-  <div class="acts"><button class="btn small" id="s-copy">Copy code</button><button class="btn soft small" id="s-link">Copy link</button><button class="btn soft small" id="s-img">Picture</button><button class="btn soft small" id="s-glb">GLB</button><button class="btn soft small" id="s-play">Open in playground</button></div>
+  <div class="acts"><button class="btn small" id="s-copy">Copy code</button><button class="btn soft small" id="s-link">Copy link</button><button class="btn soft small" id="s-img">Picture</button><button class="btn soft small" id="s-glb">GLB</button><button class="btn soft small" id="s-play">Open in playground</button><a class="btn soft small" id="s-page" href="/o/robot/">Its own page</a></div>
   <button class="x" id="s-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
 <div class="note" id="note" role="status"></div>

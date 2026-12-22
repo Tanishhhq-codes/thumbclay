@@ -1,5 +1,10 @@
 # Changelog
 
+## Website
+
+- A page for each object, with its own link preview, code and downloads.
+- Visitor counts with Vercel Web Analytics. No cookies.
+
 ## 0.3.0
 
 - `ClayScene`: several objects arranged together, with four ready-made `scenes`.

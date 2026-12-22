@@ -55,3 +55,11 @@ test('ClayScene renders one picture for each item', () => {
   assert.equal(html.match(/<img /g).length, thumbclay.scenes.desk.items.length);
   assert.match(html, /role="img" aria-label="Desk"/);
 });
+
+test('every object has its own page and link preview on the website', () => {
+  for (const o of objects) {
+    const page = fs.readFileSync(new URL(`../../site/o/${o.name}/index.html`, import.meta.url), 'utf8');
+    assert.ok(page.includes(`/img/og/${o.name}.jpg`), o.name);
+    assert.ok(has(`../site/img/og/${o.name}.jpg`), `${o.name}.jpg`);
+  }
+});
