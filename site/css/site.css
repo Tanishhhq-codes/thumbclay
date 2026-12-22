@@ -102,3 +102,11 @@ footer{background:var(--lilac);overflow:hidden}.bye{padding:clamp(64px,8vw,110px
 @media(max-width:640px){body{font-size:16px}.top{inset:10px 12px auto;padding-left:12px}.mark{font-size:20px;gap:6px}.top nav{gap:0}.top nav a:not(.btn){padding:10px 8px;font-size:15px}.top nav a[href="#playground"]{display:none}.shelf{grid-template-columns:repeat(3,1fr);gap:4px}.shelf button{font-size:14px;padding:14px 4px 12px;border-radius:24px}.find,.find input{width:100%}.seg button{font-size:14px;padding:0 4px}.tip{bottom:auto;top:92px}.line thumb-clay:nth-child(n+5){display:none}.cats .zip{display:none}.docs{padding-top:100px}.show{padding:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 .try{display:flex;flex-direction:column;gap:6px;max-width:320px;margin:16px 0;font-weight:500}.try input{font:inherit;color:inherit;background:var(--raise);border:0;border-radius:14px;padding:10px 14px}.face{display:inline-flex;align-items:center;justify-content:center;width:120px;height:120px;border-radius:50%}
+.scenes{padding:clamp(60px,8vw,120px) var(--gut)}
+.sc-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;margin:16px 0}.sc-bar select{min-height:44px;padding:0 14px;border:0;border-radius:14px;background:var(--raise)}
+.sc-bar .seg{display:flex;flex-wrap:wrap;gap:4px}.sc-bar .seg button{min-height:40px;padding:0 14px}
+.board{position:relative;width:min(100%,980px,calc(78svh*var(--r,1.6)));margin:0 auto;overflow:hidden;border-radius:30px;user-select:none}.board.clear{background:repeating-conic-gradient(#8882 0 25%,#0000 0 50%) 0 0/24px 24px}
+.board button{position:absolute;aspect-ratio:1;translate:-50% -50%;cursor:grab;touch-action:none;border-radius:18px}.board button[aria-pressed=true]{outline:2px dashed #3b2c50;outline-offset:-4px}.board button:active{cursor:grabbing}
+.board img{width:100%;height:100%;pointer-events:none}
+@media(max-width:640px){.top nav a[href="#scenes"]{display:none}.snip pre{font-size:13px;padding-right:20px;padding-top:56px}}
+.sc-bar .chips,.sc-bar .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}

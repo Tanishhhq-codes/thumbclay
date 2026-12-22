@@ -3,6 +3,7 @@ import { finishes, lights, palettes } from '../thumbclay/catalog.js';
 import { objects } from '../thumbclay/data.js';
 import { avatarFor } from '../thumbclay/avatar.js';
 import { docs } from './docs.js';
+import { sceneBuilder } from './scene.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, by = (l, id) => l.find((x) => x.id === id) ?? l[0], catalog = objects.map((o) => ({ ...o, id: o.name })), info = (id) => catalog.find((o) => o.id === id), framed = window.top !== window;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, nice = (s) => (s[0].toUpperCase() + s.slice(1)).replace(/(\d+)$/, ' $1'), pressed = (box, id) => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === id));
@@ -114,6 +115,9 @@ function zip(files) {
 }
 $('zip').onclick = async () => { const b = $('zip'); b.disabled = true; b.textContent = 'Packing'; await hand(async () => zip((await Promise.all(catalog.map(async (o) => [[`pictures/${o.id}.webp`, await bytes(pic(shelfPal, o.id + '.webp'))], [`models/${o.id}.glb`, await bytes(`objects/${o.id}.glb`)]]))).flat()), `thumbclay-${shelfPal}.zip`); b.disabled = false; b.textContent = 'Download all'; };
 
+// ---------- scenes
+const scene = sceneBuilder({ objects, palettes, pic, open, say, copy });
+
 // ---------- motions, finishes, footer
 $('moves').innerHTML = [['float', 'rocket', 'Float'], ['sway', 'plant', 'Sway'], ['beat', 'heart', 'Beat'], ['turn', 'gear', 'Turn'], ['wiggle', 'pencil', 'Wiggle'], ['breathe', 'mushroom', 'Breathe']].map(([m, n, l]) => `<li>${el(n, `motion="${m}" shadow press`)}<b>${l}</b></li>`).join('');
 $('cards').innerHTML = [['clay', 'lilac', 'Soft, with fingerprints'], ['matte', 'raise', 'Dry and even'], ['glossy', 'sage', 'Glazed and wet'], ['jelly', 'rose', 'Gel that lets light in']].map(([id, c, t]) => `<button data-id="${id}" style="--c:var(--${c})"><img src="img/finish-${id}.webp" alt="" width="900" height="900" loading="lazy"><b>${by(finishes, id).label}</b><span>${t}</span></button>`).join('');
@@ -131,6 +135,7 @@ let docStage = null;
 function route(first) {
   const h = location.hash.slice(1), inDocs = h === 'docs' || h.startsWith('docs-'), was = $('view-docs').hidden; $('view-docs').hidden = !inDocs; $('view-home').hidden = inDocs; if (inDocs && held) { held = null; tray(); }
   if (inDocs) { if (was || h === 'docs') scrollTo({ top: 0, behavior: 'instant' }); if (h !== 'docs') $(h)?.scrollIntoView({ behavior: 'instant' }); here(); if (!docStage && Stage) docStage = small('docclay', 'cactus', ['cactus', 'donut', 'camera', 'moon']); return; }
+  if (h.startsWith('scene=')) { if (scene.load(h.slice(6))) visit('scenes'); return; }
   const d = decode(h); if (d) { look = d; paint(); visit('playground'); } else if (h && (!was || first)) $(h)?.scrollIntoView({ behavior: 'instant' });
 }
 addEventListener('hashchange', () => route());

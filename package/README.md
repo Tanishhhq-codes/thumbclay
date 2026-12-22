@@ -15,6 +15,16 @@ import "thumbclay/styles.css";
 
 Pictures work in server components and need no other packages. You bundle only the objects you import.
 
+## Scenes
+
+```jsx
+import { ClayScene, scenes } from "thumbclay";
+
+<ClayScene {...scenes.desk} label="A tidy desk" />
+```
+
+`scenes` has `desk`, `launch`, `treats` and `garden`. Make your own in the [scene builder](https://thumbclay.vercel.app/#scenes) and copy its code.
+
 ## Avatars
 
 Give `ClayAvatar` a name, email or id and it shows the same object, palette and backdrop every time. The text is not written into the page.

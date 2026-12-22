@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- `ClayScene`: several objects arranged together, with four ready-made `scenes`.
+- A scene builder on the website: drag objects, save a large PNG, copy the code or a link.
+- The code sample on the home page is no longer hidden behind its Copy button on phones.
+
 ## 0.2.0
 
 - `ClayAvatar`: an avatar that stays the same for the same name, email or id.

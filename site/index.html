@@ -25,7 +25,7 @@
 <a class="skip" href="#library">Skip to the library</a>
 <header class="top">
   <a class="mark" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c9 0 14 5 14 13s-5 15-14 15S2 24 2 16 7 2 16 2Z"/><g><path d="M7.500 20c-1-13 18-13 17 0M11 22c-.6-11 10.600-11 10 0M14.500 24c-.3-9 3.300-9 3 0"/></g></svg>Thumbclay</a>
-  <nav aria-label="Main"><a href="#library">Library</a><a href="#playground">Playground</a><a href="#docs">Docs</a><a href="https://github.com/Tanishhhq-codes/thumbclay">GitHub</a>
+  <nav aria-label="Main"><a href="#library">Library</a><a href="#playground">Playground</a><a href="#scenes">Scenes</a><a href="#docs">Docs</a><a href="https://github.com/Tanishhhq-codes/thumbclay">GitHub</a>
     <button id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24"><path class="moon" d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10Z"/><path class="sun" d="M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9ZM12 2v1.500M12 20.500V22M2 12h1.500M20.500 12H22M5 5l1 1M18 18l1 1M19 5l-1 1M6 18l-1 1"/></svg></button></nav>
 </header>
 
@@ -86,6 +86,16 @@
   </div>
 </section>
 
+<section class="scenes" id="scenes">
+  <div class="head"><h2>Make a scene</h2><p>Drag things around, then save a large PNG or copy the code.</p></div>
+  <div class="sc-bar"><div class="seg" id="sc-presets" role="group" aria-label="Ready-made scenes"></div><label for="sc-add"><span class="sr">Add an object</span><select id="sc-add"></select></label></div>
+  <div class="board" id="board" role="group" aria-label="Scene"></div>
+  <div class="sc-bar"><button class="btn soft small" id="sc-small">Smaller</button><button class="btn soft small" id="sc-big">Bigger</button><button class="btn soft small" id="sc-front">To front</button><button class="btn soft small" id="sc-drop">Remove</button>
+    <div class="seg" id="sc-ratio" role="group" aria-label="Shape"></div></div>
+  <div class="sc-bar"><div class="dots" id="sc-colors" role="group" aria-label="Backdrop"></div><div class="chips" id="sc-palettes" role="group" aria-label="Palette"></div></div>
+  <div class="sc-bar"><button class="btn" id="sc-png">Save PNG</button><button class="btn soft" id="sc-code">Copy code</button><button class="btn soft" id="sc-link">Copy link</button></div>
+</section>
+
 <section class="finishes" id="finishes">
   <div class="head"><h2>One mushroom, four finishes</h2><p>The shape never changes. The way it holds the light does.</p></div>
   <div class="cards" id="cards"></div>
@@ -114,7 +124,7 @@
 <footer>
   <div class="bye"><h2>Go on, squeeze something</h2><a class="btn" href="#docs">Read the docs</a></div>
   <div class="line" id="line"></div>
-  <div class="base"><span>Thumbclay</span><nav aria-label="Footer"><a href="#library">Library</a><a href="#playground">Playground</a><a href="#docs">Docs</a><a href="https://github.com/Tanishhhq-codes/thumbclay">GitHub</a></nav></div>
+  <div class="base"><span>Thumbclay</span><nav aria-label="Footer"><a href="#library">Library</a><a href="#playground">Playground</a><a href="#scenes">Scenes</a><a href="#docs">Docs</a><a href="https://github.com/Tanishhhq-codes/thumbclay">GitHub</a></nav></div>
 </footer>
 
 <div class="sheet" id="sheet" role="dialog" aria-label="Object" hidden>

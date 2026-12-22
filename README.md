@@ -1,4 +1,4 @@
-# Thumbclay
+<h1><img src=".github/logo.svg" alt="" width="40" height="40" valign="middle"> Thumbclay</h1>
 
 [![npm version](https://img.shields.io/npm/v/thumbclay)](https://www.npmjs.com/package/thumbclay) [![npm downloads](https://img.shields.io/npm/dw/thumbclay)](https://www.npmjs.com/package/thumbclay) [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE) [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](./package/package.json)
 
@@ -64,6 +64,16 @@ import { Clay } from "thumbclay";
 
 <Clay name={project.icon} size={64} />
 ```
+
+### Scenes
+
+```jsx
+import { ClayScene, scenes } from "thumbclay";
+
+<ClayScene {...scenes.desk} label="A tidy desk" />
+```
+
+`scenes` has `desk`, `launch`, `treats` and `garden`. Make your own in the [scene builder](https://thumbclay.vercel.app/#scenes) and copy its code.
 
 ### Avatars
 

@@ -42,3 +42,16 @@ test('a label is read by screen readers', () => {
   const html = renderToStaticMarkup(h(thumbclay.Robot, { label: 'Our robot' }));
   assert.match(html, /role="img" aria-label="Our robot"/);
 });
+
+test('every ready-made scene uses real objects and stays inside the frame', () => {
+  for (const [id, s] of Object.entries(thumbclay.scenes)) for (const i of s.items) {
+    assert.ok(objects.some((o) => o.name === i.name), `${id}: ${i.name}`);
+    assert.ok(i.x >= 0 && i.x <= 100 && i.y >= 0 && i.y <= 100 && i.size > 0, `${id}: ${i.name}`);
+  }
+});
+
+test('ClayScene renders one picture for each item', () => {
+  const html = renderToStaticMarkup(h(thumbclay.ClayScene, { ...thumbclay.scenes.desk, label: 'Desk' }));
+  assert.equal(html.match(/<img /g).length, thumbclay.scenes.desk.items.length);
+  assert.match(html, /role="img" aria-label="Desk"/);
+});
