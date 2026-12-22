@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import * as thumbclay from '../dist/index.js';
+import { avatarObjects, avatarPalettes } from '../dist/avatar.js';
+import { objects, palettes } from '../dist/catalog.js';
+
+const has = (path) => fs.existsSync(new URL(`../${path}`, import.meta.url));
+
+test('every object has a component, a model and a picture in each palette', () => {
+  assert.equal(objects.length, 39);
+  for (const o of objects) {
+    assert.equal(typeof thumbclay[o.component], 'function', o.component);
+    assert.ok(has(`objects/${o.name}.glb`), `${o.name}.glb`);
+    for (const p of palettes) assert.ok(has(`img/${p.id}/${o.name}.webp`), `${p.id}/${o.name}`);
+  }
+});
+
+test('the avatar pool only names real objects and palettes', () => {
+  for (const n of avatarObjects) assert.ok(objects.some((o) => o.name === n), n);
+  for (const p of avatarPalettes) assert.ok(palettes.some((x) => x.id === p), p);
+});
+
+test('an avatar stays the same for the same name', () => {
+  assert.deepEqual(thumbclay.avatarFor('Ada Lovelace'), thumbclay.avatarFor('  ada lovelace '));
+  const many = new Set(Array.from({ length: 500 }, (_, i) => JSON.stringify(thumbclay.avatarFor(`user-${i}`))));
+  assert.ok(many.size > 350, `only ${many.size} different avatars in 500 names`);
+});
+
+test('ClayAvatar renders on the server without leaking the name', () => {
+  const html = renderToStaticMarkup(h(thumbclay.ClayAvatar, { name: 'maria@example.com', size: 64 }));
+  const a = thumbclay.avatarFor('maria@example.com');
+  assert.ok(!html.includes('maria'));
+  assert.match(html, /aria-hidden="true"/);
+  assert.ok(html.includes(a.background));
+  assert.match(html, /<img /);
+});
+
+test('a label is read by screen readers', () => {
+  const html = renderToStaticMarkup(h(thumbclay.Robot, { label: 'Our robot' }));
+  assert.match(html, /role="img" aria-label="Our robot"/);
+});

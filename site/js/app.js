@@ -1,6 +1,7 @@
 // The page: hero, library, motions, playground, docs.
 import { finishes, lights, palettes } from '../thumbclay/catalog.js';
 import { objects } from '../thumbclay/data.js';
+import { avatarFor } from '../thumbclay/avatar.js';
 import { docs } from './docs.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, by = (l, id) => l.find((x) => x.id === id) ?? l[0], catalog = objects.map((o) => ({ ...o, id: o.name })), info = (id) => catalog.find((o) => o.id === id), framed = window.top !== window;
@@ -99,6 +100,7 @@ function tray() { $('sheet').hidden = !held; pressed($('shelf'), held); if (!hel
 on('shelf', (id) => { held = held === id ? null : id; tray(); }); $('s-close').onclick = () => { held = null; tray(); }; addEventListener('keydown', (e) => { if (e.key === 'Escape' && held) { held = null; tray(); } });
 const bytes = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url); return new Uint8Array(await r.arrayBuffer()); };
 const hand = async (f, name) => { try { await give(await f(), name); say(`${name} is ready`); } catch (e) { console.warn(e); say('That file was not saved'); } };
+$('s-link').onclick = () => copy(`https://cdn.jsdelivr.net/npm/thumbclay/img/${shelfPal}/${held}.webp`, 'Image link copied');
 $('s-copy').onclick = () => copy(snippet(info(held)).full, 'Code copied'); $('s-img').onclick = () => hand(async () => new Blob([await bytes(pic(shelfPal, held + '.webp'))], { type: 'image/webp' }), `${held}-${shelfPal}.webp`); $('s-glb').onclick = () => hand(async () => new Blob([await bytes(`objects/${held}.glb`)], { type: 'model/gltf-binary' }), `${held}.glb`);
 $('s-play').onclick = () => { const name = held; held = null; tray(); change({ name, palette: shelfPal, colors: {} }); visit('playground'); };
 new IntersectionObserver(([e]) => { if (!e.isIntersecting && held) { held = null; tray(); } }).observe($('library'));
@@ -122,6 +124,8 @@ document.querySelectorAll('.demo thumb-clay').forEach((e) => e.draw());
 // ---------- docs, and which view is showing
 $('view-docs').innerHTML = docs(catalog, el);
 $('view-docs').addEventListener('click', (e) => { const b = e.target.closest('.box button'); if (b) copy(b.parentElement.querySelector('code').textContent, 'Copied'); });
+const face = () => { const a = avatarFor($('who').value), pic_ = $('facepic'); open(a.palette).then(() => { pic_.setAttribute('palette', a.palette); pic_.setAttribute('name', a.object); $('face').style.background = a.background; $('facename').textContent = `${info(a.object).label}, ${a.palette}`; }).catch(() => say('That picture did not load')); };
+$('who').addEventListener('input', face); face();
 const links = [...document.querySelectorAll('.docs aside a')], here = () => { if ($('view-docs').hidden) return; let id = 'docs'; for (const s of document.querySelectorAll('.docs section')) if (s.getBoundingClientRect().top < 160) id = s.id; links.forEach((a) => a.classList.toggle('here', a.hash === '#' + id)); };
 let docStage = null;
 function route(first) {

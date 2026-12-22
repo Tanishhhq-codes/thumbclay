@@ -65,6 +65,27 @@ import { Clay } from "thumbclay";
 <Clay name={project.icon} size={64} />
 ```
 
+### Avatars
+
+Give `ClayAvatar` a name, email or id and it shows the same object, palette and backdrop every time. The text is not written into the page.
+
+```jsx
+import { ClayAvatar } from "thumbclay";
+
+<ClayAvatar name={user.email} size={48} />
+<ClayAvatar name={user.id} shape="squircle" motion="idle" />
+```
+
+`shape` is `circle`, `squircle` or `square`. Set `palette` or `background` to fix a colour. Without React, `avatarFor(text)` from `thumbclay/catalog` returns the choice.
+
+### Image links
+
+Every picture has a public address, so no install is needed:
+
+```html
+<img src="https://cdn.jsdelivr.net/npm/thumbclay/img/press/robot.webp" alt="" width="96" height="96">
+```
+
 ### Live 3D
 
 ```bash
@@ -141,7 +162,7 @@ The full list, including the `Clay3D` props and Next.js setup, is in the [docume
 ```
 
 ```bash
-cd package && npm install && npm run build
+cd package && npm install && npm test
 npx serve ../site
 ```
 
