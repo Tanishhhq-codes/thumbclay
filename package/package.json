@@ -6,7 +6,7 @@
   "license": "MIT",
   "author": "Tanishiq Jaiswal",
   "repository": { "type": "git", "url": "git+https://github.com/Tanishhhq-codes/thumbclay.git", "directory": "package" },
-  "homepage": "https://github.com/Tanishhhq-codes/thumbclay#readme",
+  "homepage": "https://thumbclay.vercel.app",
   "bugs": "https://github.com/Tanishhhq-codes/thumbclay/issues",
   "type": "module",
   "sideEffects": ["./dist/element.js", "./dist/styles.css"],

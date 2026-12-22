@@ -1,6 +1,6 @@
 # Thumbclay
 
-An open-source library of clay-style 3D objects, and its website.
+An open-source library of clay-style 3D objects, and its website: [thumbclay.vercel.app](https://thumbclay.vercel.app).
 
 - `package/` is the npm package, [thumbclay](package/README.md)
 - `site/` is the website: static files, no build step
