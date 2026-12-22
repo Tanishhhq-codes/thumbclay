@@ -1,0 +1,59 @@
+// The docs page. Examples are live: they use the same package files that npm installs.
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), box = (c) => `<div class="box"><pre class="code"><code>${esc(c)}</code></pre><button>Copy</button></div>`;
+const show = (list) => `<div class="show">${list.map(([h, l]) => `<figure>${h}<figcaption>${l}</figcaption></figure>`).join('')}</div>`, table = (head, rows) => `<div class="scroll"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const parts = [['docs', 'Start'], ['docs-pictures', 'Pictures'], ['docs-motion', 'Motion'], ['docs-live', 'Live 3D'], ['docs-element', 'Any framework'], ['docs-files', 'Your own files'], ['docs-next', 'Next.js'], ['docs-objects', 'All objects']];
+export const docs = (all, el) => `<aside aria-label="On this page">${parts.map(([id, l]) => `<a href="#${id}">${l}</a>`).join('')}</aside><div>
+<h1>Docs</h1><p class="lead">Two kinds of clay. Pictures are light and work anywhere. Live 3D bends, turns and takes any colour.</p>
+<section id="docs-start-here"><h2>Install</h2>${box('npm i thumbclay')}<p>Then use an object by name. Bring in the stylesheet once if you want motion.</p>
+${box(`import { Robot } from "thumbclay";
+import "thumbclay/styles.css";
+
+export function Welcome() {
+  return <Robot size={96} motion="idle" press label="Our robot" />;
+}`)}<div class="show">${el('robot', 'size="96" motion="idle" press label="Our robot"')}</div></section>
+<section id="docs-pictures"><h2>Pictures</h2><p>Each named object holds its own picture, so your bundle grows only by what you import. They render on the server and send no JavaScript of their own.</p>
+${table(['Prop', 'Default', 'What it does'], [['<code>size</code>', '96', 'Width and height in pixels. The pictures stay sharp to about 160.'], ['<code>palette</code>', '"press"', 'One of six colour sets.'], ['<code>motion</code>', 'none', 'A small movement. "idle" picks the one that suits the object.'], ['<code>play</code>', '"always"', '"hover" moves only under the pointer.'], ['<code>press</code>', 'false', 'Squashes when pressed.'], ['<code>shadow</code>', 'false', 'A soft shadow on the ground.'], ['<code>label</code>', 'none', 'Text for screen readers. Leave it out for decoration.'], ['<code>files</code>', 'jsDelivr', 'Where other palettes load from.']])}
+<h3>Palettes</h3>${box('<Mushroom palette="toybox" />')}${show(['press', 'garden'].map((p) => [el('mushroom', `size="92" palette="${p}"`), p]))}<p>The set is press, pastel, toybox, seaside, garden and porcelain. Try them all in the <a href="#library">library</a>. Named objects carry the press colours, and the other five load as image files.</p>
+<h3>By name</h3><p>When the name comes from your data, use <code>Clay</code>. It loads the picture as a file, so it adds nothing to your bundle for each object.</p>${box(`import { Clay } from "thumbclay";
+
+<Clay name={project.icon} size={64} />`)}</section>
+<section id="docs-motion"><h2>Motion</h2><p>Motion is plain CSS. It starts at a different moment for each object, so a row never moves in step, and it stops for people who ask for reduced motion.</p>${box('<Heart motion="beat" />\n<Rocket motion="float" shadow />\n<Bug motion="wiggle" play="hover" />')}
+${show([['float', 'rocket'], ['sway', 'cactus'], ['beat', 'heart'], ['turn', 'star'], ['wiggle', 'bug'], ['breathe', 'computer']].map(([m, n]) => [el(n, `size="84" motion="${m}" shadow`), m]))}<p>The robot, mushroom, flower and computer also blink. The terminal's cursor ticks, the bulb's rays pulse and the rocket's flame flickers.</p></section>
+<section id="docs-live"><h2>Live 3D</h2><p>For the one place on the page that deserves it. This entry needs three as well.</p>${box('npm i thumbclay three')}${box(`import { Clay3D } from "thumbclay/3d";
+
+<Clay3D
+  name="cactus"
+  finish="glossy"
+  light="window"
+  colors={{ pot: "#e07f62" }}
+  motion="idle"
+  size={340}
+/>`)}<div class="show live"><canvas id="docclay" tabindex="0" role="img" aria-label="A live clay object. Press it to change it."></canvas></div><p>Change <code>name</code> and the object rolls into a ball, then unfolds as the next one. Press the one above to see it.</p>
+${table(['Prop', 'Default', 'What it does'], [['<code>name</code>', 'required', 'Which object.'], ['<code>palette</code>', '"press"', 'One of the six colour sets.'], ['<code>finish</code>', '"clay"', 'clay, matte, glossy or jelly.'], ['<code>colors</code>', 'none', 'Any colour for any part.'], ['<code>light</code>', '"studio"', 'studio, window, golden or moon.'], ['<code>motion</code>', 'none', 'The same names as for pictures.'], ['<code>size</code>', 'fills parent', 'Width and height in pixels.'], ['<code>yaw</code>, <code>pitch</code>, <code>zoom</code>', '-28, 14, 1', 'Where the camera stands. yaw and pitch are read once.'], ['<code>interactive</code>', 'true', 'Press to dent, drag to turn, arrow keys and space.'], ['<code>follow</code>', 'false', 'Turns towards the pointer.'], ['<code>morph</code>', 'true', 'Rolls into a ball when the name changes.'], ['<code>shadow</code>', 'true', 'Shadow on the ground.'], ['<code>onPress</code>', 'none', 'Called after a press.'], ['<code>stageRef</code>', 'none', 'The stage, for saving images.']])}
+<h3>Save an image or model</h3>${box(`const stage = useRef(null);
+
+<Clay3D name="rocket" stageRef={stage} />
+
+const png = await stage.current.png({ size: 2048, crop: true });
+const glb = await stage.current.glb();   // each is a Blob`)}
+<h3>Without React</h3>${box(`import { Stage } from "thumbclay/stage";
+
+const stage = new Stage(document.querySelector("canvas"));
+stage.controls();
+stage.onpress = () => stage.become({ name: "donut" });
+await stage.set({ name: "robot" });`)}<p>The canvas fills its parent, so give the parent a size. Call <code>stage.dispose()</code> when you remove it.</p></section>
+<section id="docs-element"><h2>Any framework</h2><p>One custom element for Vue, Svelte, Astro or plain HTML. It carries its own styles.</p>${box(`<script type="module"
+  src="https://cdn.jsdelivr.net/npm/thumbclay/dist/element.js"></script>
+
+<thumb-clay name="coffee" size="96" motion="idle" press></thumb-clay>`)}<div class="show">${el('coffee', 'size="96" motion="idle" press')}</div><p>It takes the same options as the pictures, written as attributes. In a bundled project, use <code>import "thumbclay/element"</code>.</p></section>
+<section id="docs-files"><h2>Your own files</h2><p><code>Clay</code>, the element, other palettes and all 3D models load from jsDelivr. To serve them yourself, copy two folders out of the package and point to them.</p>${box(`cp -r node_modules/thumbclay/img node_modules/thumbclay/objects public/clay/`)}${box(`<Clay name="robot" files="/clay" />
+<Clay3D name="robot" files="/clay" />`)}<p>For the element, call <code>setFiles("/clay")</code> from <code>thumbclay/element</code> once.</p></section>
+<section id="docs-next"><h2>Next.js</h2><p>Pictures work in server components with no setup. Add the stylesheet to your root layout.</p>${box(`// app/layout.tsx
+import "thumbclay/styles.css";`)}<p><code>Clay3D</code> is a client component already. Load it on its own so three stays out of your first page load.</p>${box(`"use client";
+import dynamic from "next/dynamic";
+
+const Clay3D = dynamic(
+  () => import("thumbclay/3d").then((m) => m.Clay3D),
+  { ssr: false }
+);`)}</section>
+<section id="docs-objects"><h2>All objects</h2><p>The parts are the names that <code>colors</code> takes. The same list is in <code>thumbclay/catalog</code>.</p>${table(['Import', 'Name', 'Parts'], all.map((o) => [`<code>${o.component}</code>`, `<code>${o.name}</code>`, Object.keys(o.parts).join(', ')]))}<h3>Licence</h3><p>MIT, for the code and the objects. Use them in personal and commercial work.</p><p>The source is on <a href="https://github.com/Tanishhhq-codes/thumbclay">GitHub</a>.</p></section></div>`;

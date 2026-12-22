@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thumbclay</title>
+<meta name="description" content="39 clay objects for React and the web. Small animated pictures, or live 3D clay you can press.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2c9 0 14 5 14 13s-5 15-14 15S2 24 2 16 7 2 16 2Z' fill='%23df7a5c'/%3E%3Cg fill='none' stroke='%23fff4e6' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M9 19c0-10 14-10 14 0M12.500 22c0-10 7-10 7 0'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="vendor/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>try{const t=localStorage.getItem('thumbclay.theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<a class="skip" href="#library">Skip to the library</a>
+<header class="top">
+  <a class="mark" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c9 0 14 5 14 13s-5 15-14 15S2 24 2 16 7 2 16 2Z"/><g><path d="M7.500 20c-1-13 18-13 17 0M11 22c-.6-11 10.600-11 10 0M14.500 24c-.3-9 3.300-9 3 0"/></g></svg>Thumbclay</a>
+  <nav aria-label="Main"><a href="#library">Library</a><a href="#playground">Playground</a><a href="#docs">Docs</a><a href="https://github.com/Tanishhhq-codes/thumbclay">GitHub</a>
+    <button id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24"><path class="moon" d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10Z"/><path class="sun" d="M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9ZM12 2v1.500M12 20.500V22M2 12h1.500M20.500 12H22M5 5l1 1M18 18l1 1M19 5l-1 1M6 18l-1 1"/></svg></button></nav>
+</header>
+
+<div id="view-home">
+<section class="hero" id="home">
+  <svg class="print" viewBox="0 0 800 900" aria-hidden="true" id="print"></svg>
+  <div class="say">
+    <h1>Everything starts with a touch</h1>
+    <p>39 clay objects for your app. Drop one in as a small moving picture, or as live 3D that dents when people press it.</p>
+    <div class="snip"><pre id="herocode"></pre><button id="herocopy">Copy</button></div>
+    <div class="row"><button class="btn" id="install"><code>npm i thumbclay</code><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10v10H9zM5 15V5h10"/></svg></button><a class="btn soft" href="#docs">Read the docs</a></div>
+  </div>
+  <div class="lump" id="lump"><canvas id="heroclay" tabindex="0" role="img" aria-label="A clay object. Press it, or press space, to turn it into another one."></canvas></div>
+  <p class="hint" id="hint"><b id="heroname">Robot</b><span id="herotip">Press it to make the next one</span></p>
+</section>
+
+<section class="library" id="library">
+  <div class="head"><h2>Pick something up</h2>
+    <div class="tune"><div class="chips" id="shelfpalettes" role="group" aria-label="Palette"></div>
+    <label class="find" for="q"><span class="sr">Search the library</span><input type="search" id="q" placeholder="Search 39 objects" autocomplete="off"></label></div></div>
+  <div class="cats"><div id="cats" role="group" aria-label="Category"></div><button id="zip" class="zip">Download all</button></div>
+  <ul class="shelf" id="shelf"></ul>
+  <p class="none" id="none" hidden>Nothing by that name. Try a broader word, like food or code.</p>
+</section>
+
+<section class="moves" id="motion">
+  <div class="head"><h2>They fidget a little</h2><p>Six small motions, plus eyes that blink and a cursor that ticks. They hold still for anyone who asks for less movement.</p></div>
+  <ul id="moves"></ul>
+</section>
+
+<section class="play" id="playground" aria-label="Playground">
+  <div class="stage" id="stage">
+    <canvas id="clay" tabindex="0" role="img" aria-label="The object on the stage. Arrow keys turn it, space squeezes it."></canvas>
+    <div class="plate"><h2 id="name">Robot</h2><p id="spec"></p></div>
+    <div class="tools">
+      <button id="undo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M8 5 3.500 9.500 8 14M4 9.500h9.500a5 5 0 0 1 0 10H10"/></svg></button>
+      <button id="redo" aria-label="Redo" title="Redo"><svg viewBox="0 0 24 24"><path d="m16 5 4.500 4.500L16 14M20 9.500h-9.500a5 5 0 0 0 0 10H14"/></svg></button>
+      <button id="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button id="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div>
+    <p class="tip" id="tip">Drag to turn it, press to dent it</p>
+  </div>
+  <div class="panel">
+    <div class="pick" id="strip" role="group" aria-label="Object"></div>
+    <fieldset><legend>Palette</legend><div class="chips" id="palettes"></div></fieldset>
+    <fieldset><legend>Finish</legend><div class="seg" id="finish"></div></fieldset>
+    <fieldset><legend>Parts</legend><div class="parts" id="parts"></div></fieldset>
+    <fieldset><legend>Light</legend><div class="seg" id="light"></div><label class="slide" for="angle"><span>Direction</span><input type="range" id="angle" min="-90" max="90" step="1"></label></fieldset>
+    <fieldset><legend>Backdrop</legend><div class="dots" id="backdrop"></div></fieldset>
+    <div class="go">
+      <button class="btn soft" id="shuffle">Surprise me</button>
+      <button class="btn soft" id="move" aria-pressed="false">Motion</button>
+      <button class="btn soft" id="playcopy">Copy code</button>
+      <label class="size" for="px"><span class="sr">PNG size</span><select id="px"><option value="1024">1024 px</option><option value="2048" selected>2048 px</option><option value="4096">4096 px</option></select></label>
+      <button class="btn" id="png">Save PNG</button>
+      <button class="btn dark" id="glb">Save GLB</button>
+    </div>
+  </div>
+</section>
+
+<section class="finishes" id="finishes">
+  <div class="head"><h2>One mushroom, four finishes</h2><p>The shape never changes. The way it holds the light does.</p></div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="ways" id="use">
+  <div class="head"><h2>Three ways in</h2><p>Start with a picture. Move up to live clay when the page deserves it.</p></div>
+  <div class="outs">
+    <article><div class="demo a"><thumb-clay name="flower" motion="idle" shadow press size="190"></thumb-clay></div><h3>A picture</h3><p>React, and server components too. No other packages. Each named object carries its own picture.</p><pre class="code"><code>import { Flower } from "thumbclay";
+
+&lt;Flower size={96} motion="idle" /&gt;</code></pre></article>
+    <article><div class="demo b" id="demo3d"><canvas id="democlay" tabindex="0" role="img" aria-label="A live donut. Press it."></canvas></div><h3>Live clay</h3><p>Real 3D with soft light. People can turn it and press it. Needs three.</p><pre class="code"><code>import { Clay3D } from "thumbclay/3d";
+
+&lt;Clay3D name="donut" size={320} /&gt;</code></pre></article>
+    <article><div class="demo c"><thumb-clay name="cactus" palette="garden" motion="idle" shadow press size="190"></thumb-clay></div><h3>Any framework</h3><p>One custom element for Vue, Svelte, Astro or a plain HTML page.</p><pre class="code"><code>import "thumbclay/element";
+
+&lt;thumb-clay name="cactus"
+  palette="garden" motion="idle"&gt;
+&lt;/thumb-clay&gt;</code></pre></article>
+  </div>
+</section>
+</div>
+
+<main id="view-docs" class="docs" hidden></main>
+
+<footer>
+  <div class="bye"><h2>Go on, squeeze something</h2><a class="btn" href="#docs">Read the docs</a></div>
+  <div class="line" id="line"></div>
+  <div class="base"><span>Thumbclay</span><nav aria-label="Footer"><a href="#library">Library</a><a href="#playground">Playground</a><a href="#docs">Docs</a><a href="https://github.com/Tanishhhq-codes/thumbclay">GitHub</a></nav></div>
+</footer>
+
+<div class="sheet" id="sheet" role="dialog" aria-label="Object" hidden>
+  <thumb-clay id="sheetpic" name="robot" size="84" motion="idle" press></thumb-clay>
+  <div class="what"><h3 id="sheetname"></h3><code id="sheetcode"></code></div>
+  <div class="acts"><button class="btn small" id="s-copy">Copy code</button><button class="btn soft small" id="s-img">Picture</button><button class="btn soft small" id="s-glb">GLB</button><button class="btn soft small" id="s-play">Open in playground</button></div>
+  <button class="x" id="s-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
+<div class="note" id="note" role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

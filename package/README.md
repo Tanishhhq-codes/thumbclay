@@ -1,0 +1,50 @@
+# thumbclay
+
+39 clay-style 3D objects for React and the web. Use them as small animated pictures, or as live clay that dents when people press it.
+
+```bash
+npm i thumbclay
+```
+
+```jsx
+import { Robot } from "thumbclay";
+import "thumbclay/styles.css";
+
+<Robot size={96} motion="idle" press label="Our robot" />
+```
+
+Pictures work in server components and need no other packages. You bundle only the objects you import.
+
+## Live 3D
+
+```bash
+npm i thumbclay three
+```
+
+```jsx
+import { Clay3D } from "thumbclay/3d";
+
+<Clay3D name="cactus" finish="glossy" colors={{ pot: "#e07f62" }} size={340} />
+```
+
+Press to dent, drag to turn. Change `name` and it rolls into a ball, then unfolds as the next object.
+
+## Any framework
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/thumbclay/dist/element.js"></script>
+<thumb-clay name="coffee" size="96" motion="idle"></thumb-clay>
+```
+
+## What you can set
+
+| | |
+| --- | --- |
+| Motion | `idle`, `float`, `sway`, `beat`, `turn`, `wiggle`, `breathe` |
+| Palette | `press`, `pastel`, `toybox`, `seaside`, `garden`, `porcelain` |
+| Finish (3D) | `clay`, `matte`, `glossy`, `jelly` |
+| Light (3D) | `studio`, `window`, `golden`, `moon` |
+
+`Clay`, other palettes, the element and the 3D models load from jsDelivr. Pass `files="/clay"` to serve them from your own folder.
+
+MIT, for the code and the objects. [Source on GitHub](https://github.com/Tanishhhq-codes/thumbclay).

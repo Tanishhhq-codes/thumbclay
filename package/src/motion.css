@@ -1,0 +1,33 @@
+.tc-body{display:block;transform-origin:50% 94%}
+.tc-shadow{position:absolute;left:18%;right:12%;bottom:1%;height:13%;border-radius:50%;background:radial-gradient(closest-side,#2d1b4659,#2d1b4600)}
+.tc-press{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tc-press .tc-body img{transform-origin:50% 94%;transition:transform .5s cubic-bezier(.3,1.9,.5,1)}
+.tc-press:active .tc-body img{transform:scale(1.12,.78);transition-duration:.08s}
+.tc-float .tc-body{animation:tc-float 3.6s ease-in-out var(--tc-at) infinite}
+.tc-float .tc-shadow{animation:tc-under 3.6s ease-in-out var(--tc-at) infinite}
+.tc-sway .tc-body{animation:tc-sway 4.2s ease-in-out var(--tc-at) infinite}
+.tc-beat .tc-body{animation:tc-beat 1.5s ease-in-out var(--tc-at) infinite;transform-origin:50% 55%}
+.tc-turn .tc-body{animation:tc-turn 5s ease-in-out var(--tc-at) infinite;transform-origin:50% 50%}
+.tc-wiggle .tc-body{animation:tc-wiggle 3.8s ease-in-out var(--tc-at) infinite}
+.tc-breathe .tc-body{animation:tc-breathe 3.4s ease-in-out var(--tc-at) infinite}
+.tc-blink{animation:tc-blink 4.1s linear var(--tc-at) infinite}
+.tc-swap{animation:tc-swap 1.3s linear var(--tc-at) infinite}
+.tc-flicker{animation:tc-swap .22s linear infinite}
+.tc-blink,.tc-swap,.tc-flicker{animation-timing-function:step-end}
+/* The other frame replaces the first, so the first steps back while it shows. */
+.tc-body:has(.tc-blink)>img:first-child{animation:tc-blink-off 4.1s step-end var(--tc-at) infinite}
+.tc-body:has(.tc-swap)>img:first-child{animation:tc-swap-off 1.3s step-end var(--tc-at) infinite}
+.tc-body:has(.tc-flicker)>img:first-child{animation:tc-swap-off .22s step-end infinite}
+.tc-on-hover:not(:hover) *{animation-play-state:paused!important}
+@keyframes tc-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7%)}}
+@keyframes tc-under{0%,100%{transform:scale(1)}50%{transform:scale(.84);opacity:.65}}
+@keyframes tc-sway{0%,100%{transform:rotate(-2.6deg) skewX(1.4deg)}50%{transform:rotate(2.6deg) skewX(-1.4deg)}}
+@keyframes tc-beat{0%,46%,100%{transform:scale(1)}12%{transform:scale(1.09)}22%{transform:scale(1)}32%{transform:scale(1.055)}}
+@keyframes tc-turn{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes tc-wiggle{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-6deg)}80%{transform:rotate(5deg)}85%{transform:rotate(-3.5deg)}90%{transform:rotate(2deg)}}
+@keyframes tc-breathe{0%,100%{transform:scale(1)}50%{transform:scale(.985,1.03)}}
+@keyframes tc-blink{0%{opacity:0}94%{opacity:1}98%{opacity:0}}
+@keyframes tc-blink-off{0%{opacity:1}94%{opacity:0}98%{opacity:1}}
+@keyframes tc-swap{0%{opacity:0}60%{opacity:1}}
+@keyframes tc-swap-off{0%{opacity:1}60%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.tc *{animation:none!important;transition:none!important}}

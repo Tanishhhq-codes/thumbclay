@@ -1,0 +1,5 @@
+<!doctype html><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script><body style="margin:0"><div style="width:440px;height:440px"><canvas id=c></canvas></div>
+<script type="module">import {Stage} from './thumbclay/stage.js';
+const s=window.s=new Stage(document.getElementById('c'),{files:'/pkg'});s.still=true;s.max=0;
+const b64=b=>new Promise(k=>{const r=new FileReader;r.onload=()=>k(r.result.split(',')[1]);r.readAsDataURL(b)});
+window.shot=async(o,opt={},second)=>{s.yaw=s.toYaw=o.yaw??-28;s.pitch=s.toPitch=14;s.zoom=o.zoom??1.35;s.setLight(o.light??'studio');await s.set({palette:'press',finish:'clay',...o});s.ball.x=o.ball??0;s.second(false);const f={size:440,samples:10,square:true,shadow:false,...opt};const out=[await b64(await s.png(f))];if(second){s.second(true);out.push(await b64(await s.png(f)));s.second(false)}return out};window.ok=1</script>

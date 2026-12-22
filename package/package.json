@@ -1,0 +1,34 @@
+{
+  "name": "thumbclay",
+  "version": "0.1.0",
+  "description": "39 clay-style 3D objects for React and the web. Small animated pictures, or live clay you can press.",
+  "keywords": ["3d", "clay", "icons", "illustrations", "react", "three", "threejs", "glb", "animated", "web-component", "react-server-components", "nextjs", "claymorphism"],
+  "license": "MIT",
+  "author": "Tanishiq Jaiswal",
+  "repository": { "type": "git", "url": "git+https://github.com/Tanishhhq-codes/thumbclay.git", "directory": "package" },
+  "homepage": "https://github.com/Tanishhhq-codes/thumbclay#readme",
+  "bugs": "https://github.com/Tanishhhq-codes/thumbclay/issues",
+  "type": "module",
+  "sideEffects": ["./dist/element.js", "./dist/styles.css"],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./3d": { "types": "./dist/three.d.ts", "default": "./dist/three.js" },
+    "./stage": { "types": "./dist/stage.d.ts", "default": "./dist/stage.js" },
+    "./element": { "types": "./dist/element.d.ts", "default": "./dist/element.js" },
+    "./catalog": { "types": "./dist/catalog.d.ts", "default": "./dist/catalog.js" },
+    "./styles.css": "./dist/styles.css",
+    "./img/*": "./img/*",
+    "./objects/*": "./objects/*",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "img", "objects", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "node ../scripts/build.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": { "react": ">=18", "three": ">=0.160" },
+  "peerDependenciesMeta": { "react": { "optional": true }, "three": { "optional": true } },
+  "devDependencies": { "@types/react": "^19", "@types/three": "0.170.0", "react": "^19", "three": "0.170.0", "typescript": "^5.9" }
+}
