@@ -5,6 +5,10 @@
 39 clay-style 3D objects for React and the web. Drop one in as a small moving picture, or as live clay that dents when people press it.
 
 <p align="center">
+  <a href="https://thumbclay.vercel.app"><img src=".github/demo.webp" alt="A thumb presses clay and it turns into one object after another" width="800"></a>
+</p>
+
+<p align="center">
   <img src="https://cdn.jsdelivr.net/npm/thumbclay@0.1.0/img/press/robot.webp" alt="Robot" width="72" height="72" />
   <img src="https://cdn.jsdelivr.net/npm/thumbclay@0.1.0/img/press/rocket.webp" alt="Rocket" width="72" height="72" />
   <img src="https://cdn.jsdelivr.net/npm/thumbclay@0.1.0/img/press/cactus.webp" alt="Cactus" width="72" height="72" />

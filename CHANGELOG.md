@@ -2,6 +2,8 @@
 
 ## Website
 
+- A still picture on the home page while the live 3D loads.
+- `llms.txt`, a short guide for AI coding tools.
 - A page for each object, with its own link preview, code and downloads.
 - Visitor counts with Vercel Web Analytics. No cookies.
 

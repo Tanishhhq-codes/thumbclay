@@ -154,8 +154,10 @@ paint(); route(true);
 try {
   ({ Stage } = await import('../thumbclay/stage.js'));
   const hero = new Stage($('heroclay'), { files: '.', zoom: 1.42, pitch: 10, follow: true, motion: 'idle', still: calm }); hero.controls(); window.hero = hero; await hero.set({ name: tour[0] });
+  // The still picture stays until the first live frame is on screen.
+  const still = $('herostill'); const reveal = () => { if (!hero.n) return requestAnimationFrame(reveal); still.classList.add('gone'); setTimeout(() => still.remove(), 400); last = Date.now(); };
   const next = async () => { if (busy) return; busy = true; step = (step + 1) % tour.length; const n = tour[step]; $('print').classList.add('down'); setTimeout(() => $('print').classList.remove('down'), 240); try { $('home').style.setProperty('--field', `var(--${fields[n]})`); await hero.become({ name: n }); heroText(n); } catch { /* it stays as it was */ } busy = false; import('../thumbclay/stage.js').then((m) => m.loadParts(tour[(step + 1) % tour.length], '.')).catch(() => {}); };
-  let last = Date.now(); hero.onpress = () => { last = Date.now(); $('herotip').classList.add('off'); next(); };
+  let last = Date.now(); reveal(); hero.onpress = () => { last = Date.now(); $('herotip').classList.add('off'); next(); };
   // Left alone, it changes by itself now and then.
   if (!calm) setInterval(() => { if (Date.now() - last > 6000 && hero.seen && !document.hidden && !hero.held && !$('view-home').hidden) { last = Date.now(); next(); } }, 1000);
   stage = new Stage($('clay'), { files: '.', still: calm }); stage.controls(); window.thumbclay = stage; shown.light = null; paint();

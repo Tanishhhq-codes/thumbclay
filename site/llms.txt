@@ -1,0 +1,68 @@
+# Thumbclay
+
+> 39 clay-style 3D objects for React and the web. Small animated pictures, or live 3D that dents when pressed. MIT.
+
+Install: `npm install thumbclay` (React 18 or newer for the components; add `three` only for live 3D).
+
+## Pictures (works in server components)
+
+```jsx
+import { Robot } from "thumbclay";
+import "thumbclay/styles.css";
+
+<Robot size={96} motion="idle" press label="Our robot" />
+```
+
+When the name comes from data: `<Clay name="coffee" size={64} />`.
+
+Props: size (pixels, default 96), palette, motion, play ("always" | "hover"), press, shadow, label (text for screen readers), files (where other palettes load from).
+
+## Scenes and avatars
+
+```jsx
+import { ClayScene, scenes, ClayAvatar } from "thumbclay";
+
+<ClayScene {...scenes.desk} label="A tidy desk" />
+<ClayAvatar name={user.id} size={48} shape="circle" />
+```
+
+Scenes: desk, launch, treats, garden. Avatar shapes: circle, squircle, square.
+
+## Live 3D (client only)
+
+```jsx
+import { Clay3D } from "thumbclay/3d";
+
+<Clay3D name="cactus" finish="glossy" size={340} />
+```
+
+## Without React
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/thumbclay/dist/element.js"></script>
+<thumb-clay name="coffee" size="96" motion="idle" press></thumb-clay>
+```
+
+Image link: https://cdn.jsdelivr.net/npm/thumbclay/img/press/robot.webp
+
+## Values
+
+- Motion: idle, float, sway, beat, turn, wiggle, breathe
+- Palette: press, pastel, toybox, seaside, garden, porcelain
+- Finish (3D): clay, matte, glossy, jelly
+- Light (3D): studio, window, golden, moon
+
+## Object names (use only these)
+
+- Devices: camera (<Camera />), computer (<Computer />), gamepad (<Gamepad />), headphones (<Headphones />), laptop (<Laptop />), phone (<Phone />)
+- Developer: branch (<Branch />), bug (<Bug />), cursor (<Cursor />), database (<Database />), gear (<Gear />), robot (<Robot />), rocket (<Rocket />), terminal (<Terminal />)
+- Desk: chat (<Chat />), envelope (<Envelope />), folder (<Folder />), bulb (<Bulb />), lock (<Lock />), magnifier (<Magnifier />), notebook (<Notebook />), pencil (<Pencil />)
+- Nature: cactus (<Cactus />), cloud (<Cloud />), flower (<Flower />), plant (<Plant />), moon (<Moon />), mushroom (<Mushroom />)
+- Food: coffee (<Coffee />), cupcake (<Cupcake />), donut (<Donut />), icecream (<IceCream />), pizza (<Pizza />)
+- Shapes: bolt (<Bolt />), heart (<Heart />), knot (<Knot />), rainbow (<Rainbow />), squiggle (<Squiggle />), star (<Star />)
+
+## More
+
+- [Documentation](https://thumbclay.vercel.app/#docs)
+- [Source](https://github.com/Tanishhhq-codes/thumbclay)
+- [npm](https://www.npmjs.com/package/thumbclay)
