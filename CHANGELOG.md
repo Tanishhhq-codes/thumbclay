@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Live 3D is much lighter on the GPU: fewer pixels, samples and frames.
+
 ## Website
 
 - Much lighter on every device: live 3D draws fewer pixels and frames, and off-screen pictures stop moving.
