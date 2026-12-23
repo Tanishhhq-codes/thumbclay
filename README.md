@@ -186,6 +186,12 @@ npx serve ../site
 
 ---
 
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) and the [roadmap](./ROADMAP.md).
+
+---
+
 ## Licence
 
 The code and objects are [MIT](./LICENSE). The website also ships three.js (MIT) and the Fredoka and Onest fonts (SIL Open Font License), with their notices in [site/vendor/licenses](./site/vendor/licenses).

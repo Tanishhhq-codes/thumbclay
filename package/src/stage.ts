@@ -129,7 +129,8 @@ export class Stage {
     this.ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ color: '#2d1b46', opacity: 0.34 })); this.ground.rotation.x = -Math.PI / 2; this.ground.position.y = 0.012; this.ground.receiveShadow = true;
     this.body = new THREE.Group(); this.scene.add(this.sun, this.sun.target, this.sky, this.ground, this.body);
     this.touch = { uAt: { value: new THREE.Vector3(9, 9, 9) }, uDir: { value: new THREE.Vector3(0, 0, -1) }, uDent: { value: 0 }, uBall: { value: 0 }, uMid: { value: new THREE.Vector3(0, 0.8, 0) }, uBlink: { value: 0 }, uBend: { value: 0 }, uLump: { value: new THREE.Color('#b9a3dc') } };
-    this.depth = shadowMaterial(this.touch); this.lump = this.makeLump(); this.body.add(this.lump); this.time = 0; this.scale = Math.min(globalThis.devicePixelRatio || 1, 2); this.slow = 0;
+    this.depth = shadowMaterial(this.touch); this.lump = this.makeLump(); this.body.add(this.lump); this.time = 0; // Capped pixels and samples: past this the eye gains little and the GPU pays for all of it.
+    this.small = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false; this.scale = Math.min(globalThis.devicePixelRatio || 1, 1.5); this.slow = 0;
     this.dent = { x: 0, v: 0, to: 0 } as Spring; this.pop = { x: 1, v: 0, to: 1 } as Spring; this.ball = { x: 0, v: 0, to: 0 } as Spring;
     // Light is added up over many slightly different frames, which is what makes the shadows soft.
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -139,7 +140,7 @@ export class Stage {
       vec3 roll(vec3 c){ vec3 h=max(c-.72,0.); return min(c,.72)+.28*(1.-exp(-h/.28)); }
       void main(){ vec4 c=texture2D(t,v)/n; float a=clamp(c.a,0.,1.); vec3 rgb=a>.0001?roll(c.rgb/a):vec3(0.);
         rgb=mix(rgb*12.92,1.055*pow(max(rgb,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,rgb)); gl_FragColor=vec4(rgb*a,a); }` });
-    this.n = 0; this.max = 64; this.last = 0; this.tick = this.tick.bind(this);
+    this.n = 0; this.max = this.small ? 24 : 64; this.last = 0; this.tick = this.tick.bind(this);
     this.light = { ...lights[0] } as LightSetup; this.setLight('studio');
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(canvas.parentElement); this.resize();
     this.seen = true; this.io = new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; if (this.seen) this.wake(); }); this.io.observe(canvas);
@@ -154,7 +155,7 @@ export class Stage {
     addEventListener('pointermove', (e) => { if (this.still || e.pointerType !== 'mouse' || !this.seen || this.held) return; const b = this.canvas.getBoundingClientRect(); this.toYaw = this.baseYaw + THREE.MathUtils.clamp((e.clientX - b.left - b.width / 2) / innerWidth, -1, 1) * 46; this.toPitch = this.basePitch + THREE.MathUtils.clamp((e.clientY - b.top - b.height / 2) / innerHeight, -1, 1) * 16; this.wake(); }, { passive: true, signal: this.off.signal });
   }
   resize() {
-    const p = this.canvas.parentElement!, w = p.clientWidth, h = p.clientHeight, d = this.scale; if (!w || !h) return;
+    const p = this.canvas.parentElement!, w = p.clientWidth, h = p.clientHeight, d = Math.min(this.scale, Math.sqrt(1.3e6 / (w * h))); if (!w || !h) return;
     this.w = Math.round(w * d); this.h = Math.round(h * d); this.r.setSize(this.w, this.h, false); this.targets(this.w, this.h); this.wake();
   }
   private targets(w: number, h: number) {
@@ -227,7 +228,11 @@ export class Stage {
   wake() { this.n = 0; if (!this.on) { this.on = true; this.last = performance.now(); requestAnimationFrame(this.tick); } }
   private tick(t: number) {
     if (!this.seen || !this.name || this.busy || this.gone) { this.on = false; return; }
-    const dt = Math.min((t - this.last) / 1000, 0.033) || 0.016; this.last = t; let moving = false;
+    // Never above 60 frames a second, and 30 while only the gentle idle motion runs.
+    const touched = this.held || this.ball.to || this.ball.x > .01 || this.dent.v || this.pop.v || Math.abs(this.toYaw - this.yaw) > .03;
+    const gap = this.moving && !touched ? 33 : 16.7;
+    if (t - this.last < gap - 5) { requestAnimationFrame(this.tick); return; }
+    const dt = Math.min((t - this.last) / 1000, 0.034) || 0.016; this.last = t; let moving = false;
     for (const [s, k, c] of [[this.dent, this.dent.to ? 420 : 46, this.dent.to ? 30 : 9.5], [this.pop, 330, 15], [this.ball, this.ball.to ? 420 : 170, this.ball.to ? 34 : 14]] as [Spring, number, number][]) {
       for (let j = 0; j < 2; j++) { s.v += ((s.to - s.x) * k - s.v * c) * dt / 2; s.x += s.v * dt / 2; }
       if (Math.abs(s.to - s.x) > 6e-4 || Math.abs(s.v) > 6e-3) moving = true; else { s.x = s.to; s.v = 0; }
@@ -236,8 +241,8 @@ export class Stage {
     if (this.balled && this.ball.x > .97) { const ok = this.balled; this.balled = null; ok(); }
     if (this.act(dt)) moving = true; if (moving || this.moving) this.n = 0; this.moving = moving;
     // On a slow machine, draw fewer pixels rather than fewer frames.
-    if (moving && t - (this.prev ?? 0) < 200) { this.slow += (t - this.prev > 27 ? 1 : -1); this.slow = Math.max(0, this.slow); if (this.slow > 40 && this.scale > .8) { this.scale = Math.max(.8, this.scale * .75); this.slow = 0; this.resize(); } } this.prev = t;
-    this.pose(); const each = moving ? 3 : 4; for (let i = 0; i < each && this.n < this.max; i++) { this.sample(this.n); this.n++; } this.present();
+    if (moving && t - (this.prev ?? 0) < 200) { this.slow += (t - this.prev > gap + 10 ? 1 : -1); this.slow = Math.max(0, this.slow); if (this.slow > 40 && this.scale > .8) { this.scale = Math.max(.8, this.scale * .75); this.slow = 0; this.resize(); } } this.prev = t;
+    this.pose(); const each = moving ? (touched && !this.small ? 2 : 1) : (this.small ? 2 : 4); for (let i = 0; i < each && this.n < this.max; i++) { this.sample(this.n); this.n++; } this.present();
     if (moving || this.n < this.max) requestAnimationFrame(this.tick); else { this.on = false; this.canvas.dataset.settled = '1'; }
   }
   /** Drag turns the object, a press dents it. */

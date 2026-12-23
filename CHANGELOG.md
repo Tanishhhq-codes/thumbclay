@@ -2,6 +2,10 @@
 
 ## Website
 
+- Much lighter on every device: live 3D draws fewer pixels and frames, and off-screen pictures stop moving.
+- Pictures load one by one as needed, instead of whole palettes up front.
+- Cache headers, so repeat visits download less.
+- Contributing guide, code of conduct, security policy, roadmap and issue templates.
 - A still picture on the home page while the live 3D loads.
 - `llms.txt`, a short guide for AI coding tools.
 - A page for each object, with its own link preview, code and downloads.

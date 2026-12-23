@@ -21,10 +21,9 @@ const themed = () => root.classList.toggle('dk', dark()); themed();
 new MutationObserver(() => { themed(); retheme?.(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); system.addEventListener('change', () => { themed(); retheme?.(); });
 let retheme = null; $('theme').onclick = () => { root.dataset.theme = dark() ? 'light' : 'dark'; try { localStorage.setItem('thumbclay.theme', root.dataset.theme); } catch { /* private window */ } };
 
-// ---------- pictures: one file for each palette, opened into addresses the page can show
-const packs = {}, pic = (palette, file) => packs[palette]?.[file] ?? '';
-const open = async (p) => { if (packs[p]) return; const j = await (await fetch(`img/${p}.json`)).json(); packs[p] = Object.fromEntries(Object.entries(j).map(([f, b]) => [f, URL.createObjectURL(new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], { type: 'image/webp' }))])); };
-await Promise.all([open('press'), open('garden')]);
+// ---------- pictures: one small file each, fetched as they come into view
+const pic = (palette, file) => `img/${palette}/${file}`;
+const open = async () => {};
 const { setFiles } = await import('../thumbclay/element.js'); setFiles(pic); document.querySelectorAll('thumb-clay').forEach((e) => e.draw());
 const el = (name, a = '') => `<thumb-clay name="${name}" ${a}></thumb-clay>`;
 
@@ -92,7 +91,7 @@ retheme = () => { const a = dark() ? 'lilac' : 'plum', b = dark() ? 'plum' : 'li
 let cat = 'All', shelfPal = 'press', held = null; const cats = ['All', ...new Set(catalog.map((o) => o.category))], tints = ['lilac', 'butter', 'sage', 'rose', 'sky'], visit = (id) => $(id).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
 $('cats').innerHTML = cats.map((c) => `<button data-id="${c}" aria-pressed="${c === 'All'}">${c}</button>`).join('');
 $('shelfpalettes').innerHTML = $('palettes').innerHTML; pressed($('shelfpalettes'), 'press');
-$('shelf').innerHTML = catalog.map((o, i) => `<li data-id="${o.id}"><button data-id="${o.id}" style="--c:var(--${tints[i % 5]})">${el(o.id, 'motion="idle"')}${o.label}</button></li>`).join('');
+$('shelf').innerHTML = catalog.map((o, i) => `<li data-id="${o.id}"><button data-id="${o.id}" style="--c:var(--${tints[i % 5]})">${el(o.id, 'motion="idle" loading="lazy"')}${o.label}</button></li>`).join('');
 const filter = () => { const w = $('q').value.trim().toLowerCase(); let n = 0; for (const li of $('shelf').children) { const o = info(li.dataset.id), y = w ? [o.label, o.category, ...o.tags].some((t) => t.toLowerCase().includes(w)) : cat === 'All' || o.category === cat; li.hidden = !y; n += y; } $('none').hidden = n > 0; pressed($('cats'), w ? '' : cat); };
 on('cats', (c) => { cat = c; $('q').value = ''; filter(); }); $('q').addEventListener('input', filter);
 on('shelfpalettes', async (p) => { try { await open(p); } catch { say('That palette did not load'); return; } shelfPal = p; pressed($('shelfpalettes'), p); $('shelf').querySelectorAll('thumb-clay').forEach((e) => e.setAttribute('palette', p)); tray(); });
@@ -119,14 +118,17 @@ $('zip').onclick = async () => { const b = $('zip'); b.disabled = true; b.textCo
 const scene = sceneBuilder({ objects, palettes, pic, open, say, copy });
 
 // ---------- motions, finishes, footer
-$('moves').innerHTML = [['float', 'rocket', 'Float'], ['sway', 'plant', 'Sway'], ['beat', 'heart', 'Beat'], ['turn', 'gear', 'Turn'], ['wiggle', 'pencil', 'Wiggle'], ['breathe', 'mushroom', 'Breathe']].map(([m, n, l]) => `<li>${el(n, `motion="${m}" shadow press`)}<b>${l}</b></li>`).join('');
+$('moves').innerHTML = [['float', 'rocket', 'Float'], ['sway', 'plant', 'Sway'], ['beat', 'heart', 'Beat'], ['turn', 'gear', 'Turn'], ['wiggle', 'pencil', 'Wiggle'], ['breathe', 'mushroom', 'Breathe']].map(([m, n, l]) => `<li>${el(n, `motion="${m}" shadow press loading="lazy"`)}<b>${l}</b></li>`).join('');
 $('cards').innerHTML = [['clay', 'lilac', 'Soft, with fingerprints'], ['matte', 'raise', 'Dry and even'], ['glossy', 'sage', 'Glazed and wet'], ['jelly', 'rose', 'Gel that lets light in']].map(([id, c, t]) => `<button data-id="${id}" style="--c:var(--${c})"><img src="img/finish-${id}.webp" alt="" width="900" height="900" loading="lazy"><b>${by(finishes, id).label}</b><span>${t}</span></button>`).join('');
 on('cards', (finish) => { change({ name: 'mushroom', finish, colors: look.name === 'mushroom' ? look.colors : {} }); visit('playground'); });
-$('line').innerHTML = ['cactus', 'robot', 'heart', 'computer', 'mushroom', 'rocket', 'star', 'icecream'].map((n) => el(n, 'motion="idle" press')).join('');
+$('line').innerHTML = ['cactus', 'robot', 'heart', 'computer', 'mushroom', 'rocket', 'star', 'icecream'].map((n) => el(n, 'motion="idle" press loading="lazy"')).join('');
 document.querySelectorAll('.demo thumb-clay').forEach((e) => e.draw());
 
 // ---------- docs, and which view is showing
 $('view-docs').innerHTML = docs(catalog, el);
+// Little pictures that are off screen stop moving.
+const rest = new IntersectionObserver((list) => list.forEach((e) => e.target.classList.toggle('resting', !e.isIntersecting)), { rootMargin: '80px' });
+document.querySelectorAll('#shelf li, #line, #moves, #view-docs').forEach((e) => rest.observe(e));
 $('view-docs').addEventListener('click', (e) => { const b = e.target.closest('.box button'); if (b) copy(b.parentElement.querySelector('code').textContent, 'Copied'); });
 const face = () => { const a = avatarFor($('who').value), pic_ = $('facepic'); open(a.palette).then(() => { pic_.setAttribute('palette', a.palette); pic_.setAttribute('name', a.object); $('face').style.background = a.background; $('facename').textContent = `${info(a.object).label}, ${a.palette}`; }).catch(() => say('That picture did not load')); };
 $('who').addEventListener('input', face); face();

@@ -20,6 +20,8 @@
 <link rel="stylesheet" href="css/site.css">
 <script>try{const t=localStorage.getItem('thumbclay.theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="thumbclay/stage.js">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -106,13 +108,13 @@
 <section class="ways" id="use">
   <div class="head"><h2>Three ways in</h2><p>Start with a picture. Move up to live clay when the page deserves it.</p></div>
   <div class="outs">
-    <article><div class="demo a"><thumb-clay name="flower" motion="idle" shadow press size="190"></thumb-clay></div><h3>A picture</h3><p>React, and server components too. No other packages. Each named object carries its own picture.</p><pre class="code"><code>import { Flower } from "thumbclay";
+    <article><div class="demo a"><thumb-clay files="." loading="lazy" name="flower" motion="idle" shadow press size="190"></thumb-clay></div><h3>A picture</h3><p>React, and server components too. No other packages. Each named object carries its own picture.</p><pre class="code"><code>import { Flower } from "thumbclay";
 
 &lt;Flower size={96} motion="idle" /&gt;</code></pre></article>
     <article><div class="demo b" id="demo3d"><canvas id="democlay" tabindex="0" role="img" aria-label="A live donut. Press it."></canvas></div><h3>Live clay</h3><p>Real 3D with soft light. People can turn it and press it. Needs three.</p><pre class="code"><code>import { Clay3D } from "thumbclay/3d";
 
 &lt;Clay3D name="donut" size={320} /&gt;</code></pre></article>
-    <article><div class="demo c"><thumb-clay name="cactus" palette="garden" motion="idle" shadow press size="190"></thumb-clay></div><h3>Any framework</h3><p>One custom element for Vue, Svelte, Astro or a plain HTML page.</p><pre class="code"><code>import "thumbclay/element";
+    <article><div class="demo c"><thumb-clay files="." loading="lazy" name="cactus" palette="garden" motion="idle" shadow press size="190"></thumb-clay></div><h3>Any framework</h3><p>One custom element for Vue, Svelte, Astro or a plain HTML page.</p><pre class="code"><code>import "thumbclay/element";
 
 &lt;thumb-clay name="cactus"
   palette="garden" motion="idle"&gt;
@@ -130,7 +132,7 @@
 </footer>
 
 <div class="sheet" id="sheet" role="dialog" aria-label="Object" hidden>
-  <thumb-clay id="sheetpic" name="robot" size="84" motion="idle" press></thumb-clay>
+  <thumb-clay files="." loading="lazy" id="sheetpic" name="robot" size="84" motion="idle" press></thumb-clay>
   <div class="what"><h3 id="sheetname"></h3><code id="sheetcode"></code></div>
   <div class="acts"><button class="btn small" id="s-copy">Copy code</button><button class="btn soft small" id="s-link">Copy link</button><button class="btn soft small" id="s-img">Picture</button><button class="btn soft small" id="s-glb">GLB</button><button class="btn soft small" id="s-play">Open in playground</button><a class="btn soft small" id="s-page" href="/o/robot/">Its own page</a></div>
   <button class="x" id="s-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>

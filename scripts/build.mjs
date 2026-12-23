@@ -13,7 +13,8 @@ for (const f of ['base', 'version', 'css', 'data', 'looks', 'types', 'element', 
 console.log(`thumbclay ${version}: ${list.length} objects`);
 // The site's own pictures: one file for each palette, and the models.
 const site = path.join(root, 'site'); fs.cpSync(path.join(pkg, 'objects'), path.join(site, 'objects'), { recursive: true });
-if (fs.existsSync(path.join(pkg, 'img'))) for (const pal of fs.readdirSync(path.join(pkg, 'img'))) if (pal !== 'small') { const d = path.join(pkg, 'img', pal); fs.writeFileSync(path.join(site, 'img', pal + '.json'), JSON.stringify(Object.fromEntries(fs.readdirSync(d).map((f) => [f, fs.readFileSync(path.join(d, f)).toString('base64')])))); }
+// Single pictures, so a visitor downloads only the ones on screen.
+if (fs.existsSync(path.join(pkg, 'img'))) for (const pal of fs.readdirSync(path.join(pkg, 'img'))) if (pal !== 'small') fs.cpSync(path.join(pkg, 'img', pal), path.join(site, 'img', pal), { recursive: true });
 // A page for every object, and the sitemap.
 const { pages } = await import('./pages.mjs'), found = await import('../package/dist/catalog.js'); pages(site, found.objects, found.palettes);
 (await import('./llms.mjs')).llms(site, found);

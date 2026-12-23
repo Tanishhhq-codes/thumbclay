@@ -173,8 +173,9 @@ export class Stage {
         this.depth = shadowMaterial(this.touch);
         this.lump = this.makeLump();
         this.body.add(this.lump);
-        this.time = 0;
-        this.scale = Math.min(globalThis.devicePixelRatio || 1, 2);
+        this.time = 0; // Capped pixels and samples: past this the eye gains little and the GPU pays for all of it.
+        this.small = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false;
+        this.scale = Math.min(globalThis.devicePixelRatio || 1, 1.5);
         this.slow = 0;
         this.dent = { x: 0, v: 0, to: 0 };
         this.pop = { x: 1, v: 0, to: 1 };
@@ -189,7 +190,7 @@ export class Stage {
       void main(){ vec4 c=texture2D(t,v)/n; float a=clamp(c.a,0.,1.); vec3 rgb=a>.0001?roll(c.rgb/a):vec3(0.);
         rgb=mix(rgb*12.92,1.055*pow(max(rgb,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,rgb)); gl_FragColor=vec4(rgb*a,a); }` });
         this.n = 0;
-        this.max = 64;
+        this.max = this.small ? 24 : 64;
         this.last = 0;
         this.tick = this.tick.bind(this);
         this.light = { ...lights[0] };
@@ -221,7 +222,7 @@ export class Stage {
             return; const b = this.canvas.getBoundingClientRect(); this.toYaw = this.baseYaw + THREE.MathUtils.clamp((e.clientX - b.left - b.width / 2) / innerWidth, -1, 1) * 46; this.toPitch = this.basePitch + THREE.MathUtils.clamp((e.clientY - b.top - b.height / 2) / innerHeight, -1, 1) * 16; this.wake(); }, { passive: true, signal: this.off.signal });
     }
     resize() {
-        const p = this.canvas.parentElement, w = p.clientWidth, h = p.clientHeight, d = this.scale;
+        const p = this.canvas.parentElement, w = p.clientWidth, h = p.clientHeight, d = Math.min(this.scale, Math.sqrt(1.3e6 / (w * h)));
         if (!w || !h)
             return;
         this.w = Math.round(w * d);
@@ -433,7 +434,14 @@ export class Stage {
             this.on = false;
             return;
         }
-        const dt = Math.min((t - this.last) / 1000, 0.033) || 0.016;
+        // Never above 60 frames a second, and 30 while only the gentle idle motion runs.
+        const touched = this.held || this.ball.to || this.ball.x > .01 || this.dent.v || this.pop.v || Math.abs(this.toYaw - this.yaw) > .03;
+        const gap = this.moving && !touched ? 33 : 16.7;
+        if (t - this.last < gap - 5) {
+            requestAnimationFrame(this.tick);
+            return;
+        }
+        const dt = Math.min((t - this.last) / 1000, 0.034) || 0.016;
         this.last = t;
         let moving = false;
         for (const [s, k, c] of [[this.dent, this.dent.to ? 420 : 46, this.dent.to ? 30 : 9.5], [this.pop, 330, 15], [this.ball, this.ball.to ? 420 : 170, this.ball.to ? 34 : 14]]) {
@@ -466,7 +474,7 @@ export class Stage {
         this.moving = moving;
         // On a slow machine, draw fewer pixels rather than fewer frames.
         if (moving && t - (this.prev ?? 0) < 200) {
-            this.slow += (t - this.prev > 27 ? 1 : -1);
+            this.slow += (t - this.prev > gap + 10 ? 1 : -1);
             this.slow = Math.max(0, this.slow);
             if (this.slow > 40 && this.scale > .8) {
                 this.scale = Math.max(.8, this.scale * .75);
@@ -476,7 +484,7 @@ export class Stage {
         }
         this.prev = t;
         this.pose();
-        const each = moving ? 3 : 4;
+        const each = moving ? (touched && !this.small ? 2 : 1) : (this.small ? 2 : 4);
         for (let i = 0; i < each && this.n < this.max; i++) {
             this.sample(this.n);
             this.n++;

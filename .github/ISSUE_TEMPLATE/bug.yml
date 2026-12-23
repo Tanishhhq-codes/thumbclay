@@ -1,0 +1,7 @@
+name: Bug report
+description: Something is broken or slow
+labels: [bug]
+body:
+  - { type: textarea, id: what, attributes: { label: What happened, and what did you expect? }, validations: { required: true } }
+  - { type: textarea, id: steps, attributes: { label: Steps or a code sample } }
+  - { type: input, id: env, attributes: { label: Device, browser and thumbclay version }, validations: { required: true } }
