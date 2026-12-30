@@ -55,3 +55,12 @@
 @keyframes tcl-morph{0%{opacity:1;transform:scale(1.35,.5)}7%{opacity:1;transform:scale(.88,1.16)}12%{opacity:1;transform:scale(1.06,.95)}17%,27%{opacity:1;transform:scale(1)}33.2%{opacity:1;transform:scale(1.35,.5)}33.4%,100%{opacity:0;transform:scale(1)}}
 @keyframes tc-confetti{0%{opacity:1;transform:translate(0,0) scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(200deg) scale(1)}}
 @media(prefers-reduced-motion:reduce){.tcl img,.tc-confetti i{animation:none!important}.tcl-morph img:first-child{opacity:1}.tcl-orbit img:not(:first-child){display:none}}
+.tc-peeker{transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.tc-peek:hover .tc-peeker,.tc-peek:focus-within .tc-peeker{transform:translateY(75%)}
+.tc-lump>.tc{transform-origin:50% 80%;transition:transform .3s ease-in,opacity .12s .2s}
+.tc-lump>i{position:absolute;left:19%;top:19%;width:62%;height:62%;border-radius:48% 52% 50% 50%;opacity:0;transform:scale(.3);pointer-events:none;background:radial-gradient(circle at 35% 30%,#ffffff8c,#fff0 45%),var(--tc-lump);box-shadow:inset -6px -8px 14px #2d1b4640;transition:transform .3s,opacity .12s .2s}
+.tc-lump-ball>.tc{transform:scale(.35,.3);opacity:0}
+.tc-lump-ball>i{opacity:1;transform:scale(1)}
+.tc-lump-out>.tc{animation:tc-unfold .45s ease-out}
+@keyframes tc-unfold{0%{transform:scale(.35)}55%{transform:scale(1.14,.9)}78%{transform:scale(.95,1.05)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.tc-peeker,.tc-lump>*{transition:none!important;animation:none!important}}

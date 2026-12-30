@@ -93,6 +93,20 @@ The kinds are `loading`, `empty`, `success`, `error`, `not-found` and `offline`.
 
 `ClayState kind="success"` also throws a little clay confetti; `confetti={false}` turns it off.
 
+## Clay that follows your app
+
+```jsx
+const { mood, track } = useClayStatus();   // or useClayStatus(promise)
+
+<button onClick={() => track(save())}>Save</button>
+<ClayBuddy status={mood} />                 // dozes in the corner when the user is away
+<ClayLump name={sent ? "star" : "envelope"} />
+<ClayPeek name="cactus"><div className="card">...</div></ClayPeek>
+
+const time = useClayTime();                 // light and sleep for the visitor's hour
+<Clay3D name="robot" light={time.light} mood={time.mood} />
+```
+
 ## Stop motion and sound
 
 `stopMotion` makes pictures, states and live 3D move like claymation. On `<thumb-clay>` it is `stop-motion`. `<Clay3D sound />` adds a soft squish when pressed; it is off by default.

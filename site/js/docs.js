@@ -17,6 +17,7 @@ ${table(['Prop', 'Default', 'What it does'], [['<code>size</code>', '96', 'Width
 <h3>Moods</h3>${box('<Robot mood="loading" />')}${show(['loading', 'success', 'error', 'sleeping'].map((m) => [el('robot', `size="92" mood="${m}"`), m]))}
 <h3>Ready-made states</h3><p><code>ClayState</code> is a whole screen state: loading, empty, success, error, not-found or offline. Put your buttons inside.</p>${box('<ClayState kind="empty" title="No invoices yet">\n  <button>Create one</button>\n</ClayState>')}
 <h3>Loaders</h3>${box('<ClayLoader />\n<ClayLoader variant="orbit" />\n<ClayLoader variant="morph" />')}
+<h3>Clay that follows your app</h3>${box('const { mood, track } = useClayStatus();\ntrack(save());\n\n<ClayBuddy status={mood} />\n<ClayLump name={sent ? "star" : "envelope"} />\n<ClayPeek name="cactus">...</ClayPeek>')}
 <h3>By name</h3><p>When the name comes from your data, use <code>Clay</code>. It loads the picture as a file, so it adds nothing to your bundle for each object.</p>${box(`import { Clay } from "thumbclay";
 
 <Clay name={project.icon} size={64} />`)}</section>

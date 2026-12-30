@@ -91,6 +91,16 @@ test('the loader is announced and confetti only follows success', () => {
   assert.ok(!renderToStaticMarkup(h(thumbclay.ClayState, { kind: 'error' })).includes('tc-confetti'));
 });
 
+test('peek, buddy and lump render on the server, and the hour picks the light', () => {
+  assert.match(renderToStaticMarkup(h(thumbclay.ClayPeek, { name: 'cactus' }, 'Card')), /tc-peeker/);
+  assert.match(renderToStaticMarkup(h(thumbclay.ClayBuddy, { status: 'loading' })), /tc-mood-loading/);
+  assert.match(renderToStaticMarkup(h(thumbclay.ClayLump, { name: 'envelope' })), /tc-lump/);
+  const at = (hour) => thumbclay.clayTime(new Date(2026, 0, 1, hour));
+  assert.deepEqual([at(8).light, at(13).light, at(18).light, at(21).light], ['window', 'studio', 'golden', 'moon']);
+  assert.equal(at(2).mood, 'sleeping');
+  assert.equal(at(13).mood, undefined);
+});
+
 test('every object has its own page and link preview on the website', () => {
   for (const o of objects) {
     const page = fs.readFileSync(new URL(`../../site/o/${o.name}/index.html`, import.meta.url), 'utf8');
