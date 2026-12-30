@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Moods for live 3D: `mood="loading"`, `"success"`, `"error"` or `"sleeping"`.
+
 ## 0.3.1
 
 - Live 3D is much lighter on the GPU: fewer pixels, samples and frames.

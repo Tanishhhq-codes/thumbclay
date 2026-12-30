@@ -129,6 +129,7 @@ $('view-docs').innerHTML = docs(catalog, el);
 // Little pictures that are off screen stop moving.
 const rest = new IntersectionObserver((list) => list.forEach((e) => e.target.classList.toggle('resting', !e.isIntersecting)), { rootMargin: '80px' });
 document.querySelectorAll('#shelf li, #line, #moves, #view-docs').forEach((e) => rest.observe(e));
+$('view-docs').addEventListener('click', (e) => { const m = e.target.closest('[data-mood]'); if (m && docStage) { docStage.mood = m.dataset.mood === 'none' ? undefined : m.dataset.mood; docStage.felt = null; docStage.wake(); m.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === m)); } });
 $('view-docs').addEventListener('click', (e) => { const b = e.target.closest('.box button'); if (b) copy(b.parentElement.querySelector('code').textContent, 'Copied'); });
 const face = () => { const a = avatarFor($('who').value), pic_ = $('facepic'); open(a.palette).then(() => { pic_.setAttribute('palette', a.palette); pic_.setAttribute('name', a.object); $('face').style.background = a.background; $('facename').textContent = `${info(a.object).label}, ${a.palette}`; }).catch(() => say('That picture did not load')); };
 $('who').addEventListener('input', face); face();

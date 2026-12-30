@@ -2,13 +2,15 @@
 import { useEffect, useRef, type HTMLAttributes, type Ref } from 'react';
 import type { ClayName } from './picture.js';
 import { Stage } from './stage.js';
-import type { Finish, Light, Motion, Palette } from './types.js';
+import type { Finish, Light, Mood, Motion, Palette } from './types.js';
 
 export interface Clay3DProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onPress'> {
   name: ClayName; palette?: Palette; finish?: Finish;
   /** Colours for single parts, such as { body: "#e07f62" }. */
   colors?: Record<string, string>;
   light?: Light; motion?: Motion;
+  /** React to your app: loading, success, error or sleeping. Replaces motion while set. */
+  mood?: Mood;
   /** Width and height in pixels. Leave it out to fill the parent. */
   size?: number;
   yaw?: number; pitch?: number; zoom?: number;
@@ -23,7 +25,7 @@ export interface Clay3DProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   stageRef?: Ref<Stage | null>;
 }
 /** A live clay object. Needs three. */
-export function Clay3D({ name, palette = 'press', finish = 'clay', colors, light = 'studio', motion, size, yaw, pitch, zoom = 1, interactive = true, follow = false, morph = true, shadow = true, label, files, onPress, stageRef, style, ...rest }: Clay3DProps) {
+export function Clay3D({ name, palette = 'press', finish = 'clay', colors, light = 'studio', motion, mood, size, yaw, pitch, zoom = 1, interactive = true, follow = false, morph = true, shadow = true, label, files, onPress, stageRef, style, ...rest }: Clay3DProps) {
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), press = useRef(onPress), shown = useRef<string>(''); press.current = onPress;
   useEffect(() => {
     const s = new Stage(canvas.current!, { yaw, pitch, files, follow, still: matchMedia('(prefers-reduced-motion: reduce)').matches }); stage.current = s; shown.current = '';
@@ -32,6 +34,7 @@ export function Clay3D({ name, palette = 'press', finish = 'clay', colors, light
   }, [interactive, follow, files]);
   useEffect(() => { stage.current?.setLight(light); }, [light, interactive, follow, files]);
   useEffect(() => { const s = stage.current; if (s) { s.motion = motion ?? 'none'; s.zoom = zoom; s.wake(); } }, [motion, zoom, interactive, follow, files]);
+  useEffect(() => { const s = stage.current; if (s) { s.mood = mood; s.wake(); } }, [mood, interactive, follow, files]);
   const tint = JSON.stringify(colors ?? {});
   useEffect(() => {
     const s = stage.current; if (!s) return; const look = { name, palette, finish, colors: JSON.parse(tint) }, change = shown.current && shown.current !== name; shown.current = name;

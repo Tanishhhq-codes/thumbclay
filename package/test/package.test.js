@@ -56,6 +56,11 @@ test('ClayScene renders one picture for each item', () => {
   assert.match(html, /role="img" aria-label="Desk"/);
 });
 
+test('the live 3D files ship the mood reactions', () => {
+  const js = fs.readFileSync(new URL('../dist/stage.js', import.meta.url), 'utf8');
+  for (const m of ['loading', 'success', 'error', 'sleeping']) assert.ok(js.includes(`'${m}'`), m);
+});
+
 test('every object has its own page and link preview on the website', () => {
   for (const o of objects) {
     const page = fs.readFileSync(new URL(`../../site/o/${o.name}/index.html`, import.meta.url), 'utf8');

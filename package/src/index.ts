@@ -9,7 +9,7 @@ export { scenes } from './scenes.js';
 export type { Scene, SceneItem } from './scenes.js';
 export type { Avatar } from './avatar.js';
 export type { ClayName, ClayProps, PictureProps } from './picture.js';
-export type { Finish, Light, Motion, ObjectInfo, Palette } from './types.js';
+export type { Finish, Light, Mood, Motion, ObjectInfo, Palette } from './types.js';
 export { Camera } from './objects/camera.js';
 export { Computer } from './objects/computer.js';
 export { Gamepad } from './objects/gamepad.js';

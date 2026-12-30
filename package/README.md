@@ -60,6 +60,14 @@ import { Clay3D } from "thumbclay/3d";
 
 Press to dent, drag to turn. Change `name` and it rolls into a ball, then unfolds as the next object.
 
+Give it a `mood` to show what your app is doing:
+
+```jsx
+<Clay3D name="robot" mood={saving ? "loading" : error ? "error" : "success"} />
+```
+
+`loading` wobbles, `success` hops, `error` shakes its head and slumps, `sleeping` dozes. Leave it out to go back to normal.
+
 ## Any framework
 
 ```html

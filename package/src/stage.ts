@@ -4,10 +4,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { filesUrl } from './base.js';
 import { objects } from './data.js';
 import { by, lights, palettes, type LightSetup } from './looks.js';
-import type { Finish, Light, Motion, ObjectInfo, Palette } from './types.js';
+import type { Finish, Light, Mood, Motion, ObjectInfo, Palette } from './types.js';
 
 export interface Look { name: string; palette?: Palette; finish?: Finish; colors?: Record<string, string> }
-export interface StageOptions { yaw?: number; pitch?: number; zoom?: number; files?: string; follow?: boolean; motion?: Motion | 'none'; still?: boolean }
+export interface StageOptions { yaw?: number; pitch?: number; zoom?: number; files?: string; follow?: boolean; motion?: Motion | 'none'; mood?: Mood; still?: boolean }
 export interface PNGOptions { size?: number; background?: string; samples?: number; shadow?: boolean; square?: boolean; crop?: boolean }
 const info = (name?: string) => objects.find((o) => o.name === name) as ObjectInfo | undefined;
 
@@ -115,11 +115,11 @@ export const partColor = (look: Look, part: string, n: number) => look.colors?.[
 const rad = THREE.MathUtils.degToRad;
 type Spring = { x: number; v: number; to: number };
 export class Stage {
-  yaw: number; pitch: number; toYaw: number; toPitch: number; zoom: number; still: boolean; motion: Motion | 'none'; files: string; name?: string; onpress?: () => void;
+  yaw: number; pitch: number; toYaw: number; toPitch: number; zoom: number; still: boolean; motion: Motion | 'none'; files: string; name?: string; onpress?: () => void; mood?: Mood;
   readonly canvas: HTMLCanvasElement;
   /** @internal */ [key: string]: any;
   constructor(canvas: HTMLCanvasElement, o: StageOptions = {}) {
-    this.canvas = canvas; this.yaw = this.toYaw = this.baseYaw = o.yaw ?? -28; this.pitch = this.toPitch = this.basePitch = o.pitch ?? 14; this.zoom = o.zoom ?? 1; this.files = o.files ?? filesUrl; this.motion = o.motion ?? 'none'; this.still = o.still ?? false; this.off = new AbortController();
+    this.canvas = canvas; this.yaw = this.toYaw = this.baseYaw = o.yaw ?? -28; this.pitch = this.toPitch = this.basePitch = o.pitch ?? 14; this.zoom = o.zoom ?? 1; this.files = o.files ?? filesUrl; this.motion = o.motion ?? 'none'; this.still = o.still ?? false; this.mood = o.mood; this.off = new AbortController();
     const r = this.r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.setClearColor(0, 0); r.autoClear = false;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(24, 1, 1, 40);
@@ -192,18 +192,33 @@ export class Stage {
     this.ball.to = 1; this.pop.v = -2.4; this.wake();
     await new Promise<void>((ok) => { this.balled = ok; }); if (turn !== this.turning) return; await this.set(look); this.ball.to = 0; this.pop.v = 2.2; this.wake();
   }
+  // A mood's pose: hop, turn, lean, height, bend and shut eyes, eased so that changes never jump.
+  private feel(dt: number) {
+    if (this.mood !== this.felt) { this.felt = this.mood; this.since = 0; }
+    const m = this.mood, t = this.since = (this.since ?? 0) + dt, s = Math.sin, live = !this.still;
+    const to = { y: 0, ry: 0, rz: 0, sy: 1, bend: 0, eyes: 0 };
+    if (m === 'loading' && live) { to.rz = s(t * 5) * .1; to.sy = 1 + s(t * 10) * .035; }
+    else if (m === 'success' && live && t < 1.2) { const h = Math.abs(s(t / 1.2 * Math.PI * 2)); to.y = h * (t < .6 ? .4 : .18); to.sy = .9 + h * .18; }
+    else if (m === 'error') { if (live && t < .7) to.ry = s(t * 26) * .35 * (1 - t / .7); else { to.sy = .9; to.bend = .06; to.eyes = .5; } }
+    else if (m === 'sleeping') { to.rz = .09; to.sy = .94 + (live ? s(t * 1.6) * .025 : 0); to.eyes = 1; }
+    const now = this.pose3 ??= { y: 0, ry: 0, rz: 0, sy: 1, bend: 0, eyes: 0 }, k = this.still ? 1 : Math.min(1, dt * 18);
+    let left = 0; for (const key of Object.keys(to) as (keyof typeof to)[]) { now[key] += (to[key] - now[key]) * k; left += Math.abs(to[key] - now[key]); }
+    const busy = live && (m === 'loading' || m === 'sleeping' || (m === 'success' && t < 1.2) || (m === 'error' && t < .7));
+    return { ...now, moving: busy || left > .002 };
+  }
   // Small movements. Whole-body ones suit any object; a few objects also move a part of their own.
   private act(dt: number) {
-    const o = info(this.name), kind = this.motion === 'idle' ? o?.idle : this.motion, on = kind && kind !== 'none' && !this.still, t = this.time += on ? dt : 0, a = this.amount = (this.amount ?? 0) + ((on ? 1 : 0) - (this.amount ?? 0)) * Math.min(1, dt * 5), b = this.body, s = Math.sin;
+    const o = info(this.name), f = this.feel(dt), kind = this.mood ? undefined : this.motion === 'idle' ? o?.idle : this.motion, on = kind && kind !== 'none' && !this.still, t = this.time += on ? dt : 0, a = this.amount = (this.amount ?? 0) + ((on ? 1 : 0) - (this.amount ?? 0)) * Math.min(1, dt * 5), b = this.body, s = Math.sin;
     b.rotation.set(0, 0, 0); let y = 0, sy = 1, bend = 0;
     if (kind === 'float') y = (s(t * 1.7) * .5 + .5) * .16; else if (kind === 'sway') bend = s(t * 1.5) * .045; else if (kind === 'beat') { const p = (t * .9) % 1; sy = 1 + (Math.exp(-((p - .12) ** 2) / .003) + .6 * Math.exp(-((p - .34) ** 2) / .004)) * .075; } else if (kind === 'turn') b.rotation.y = s(t * .8) * .6; else if (kind === 'wiggle') { const p = t % 3.4; b.rotation.z = p < .9 ? s(p * 21) * .07 * (1 - p / .9) : 0; } else if (kind === 'breathe') sy = 1 + s(t * 1.9) * .022;
-    this.hover = y * a; this.touch.uBend.value = bend * a; this.breath = kind === 'beat' ? [1 + (sy - 1) * a, 1 + (sy - 1) * a] : [1 - (sy - 1) * a * .5, 1 + (sy - 1) * a];
-    const p = t % 3.6; this.touch.uBlink.value = on && o?.second === 'blink' ? Math.max(0, 1 - Math.abs(p - 3.3) / .09) : 0;
+    b.rotation.y += f.ry; b.rotation.z += f.rz; this.hover = y * a + f.y; this.touch.uBend.value = bend * a + f.bend; this.breath = kind === 'beat' ? [1 + (sy - 1) * a, 1 + (sy - 1) * a] : [1 - (sy - 1) * a * .5, 1 + (sy - 1) * a];
+    this.breath = [this.breath[0] * (1 - (f.sy - 1) * .5), this.breath[1] * f.sy];
+    const p = t % 3.6; this.touch.uBlink.value = Math.max(f.eyes, on && o?.second === 'blink' ? Math.max(0, 1 - Math.abs(p - 3.3) / .09) : 0);
     const part = (n: string) => this.parts.find((m) => m.name === n), about = (m: any, x: number, yy: number, z: number, k: number) => { m.scale.setScalar(k); m.position.set(x * (1 - k), yy * (1 - k), z * (1 - k)); };
     if (this.name === 'terminal') { const c = part('caret'); if (c) c.visible = !on || t % 1.1 < .65; }
     if (this.name === 'rocket') { const f = part('flame'); if (f) { const g = f.geometry; g.boundingBox ?? g.computeBoundingBox(); const q = g.boundingBox; about(f, (q.min.x + q.max.x) / 2, q.max.y, (q.min.z + q.max.z) / 2, 1 + (on ? s(t * 23) * .09 + s(t * 37) * .06 : 0)); } }
     if (this.name === 'bulb') { const r = part('rays'); if (r) about(r, 0, 1.2, 0, 1 + (on ? s(t * 2.6) * .05 : 0)); }
-    return !!on || a > .01;
+    return !!on || a > .01 || f.moving;
   }
   /** The other frame an object has for pictures: eyes shut, caret off, a short flame. */
   second(on: boolean) { this.touch.uBlink.value = on && info(this.name)?.second === 'blink' ? 1 : 0; this.other = on; for (const m of this.parts) { if (m.name === 'caret' || (this.name === 'bulb' && m.name === 'rays')) m.visible = !on; if (m.name === 'flame') { m.geometry.computeBoundingBox(); const q = m.geometry.boundingBox, k = on ? .72 : 1; m.scale.setScalar(k); m.position.set((q.min.x + q.max.x) / 2 * (1 - k), q.max.y * (1 - k), (q.min.z + q.max.z) / 2 * (1 - k)); } } }

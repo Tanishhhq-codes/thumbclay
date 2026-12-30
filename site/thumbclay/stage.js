@@ -139,6 +139,7 @@ export class Stage {
     files;
     name;
     onpress;
+    mood;
     canvas;
     constructor(canvas, o = {}) {
         this.canvas = canvas;
@@ -148,6 +149,7 @@ export class Stage {
         this.files = o.files ?? filesUrl;
         this.motion = o.motion ?? 'none';
         this.still = o.still ?? false;
+        this.mood = o.mood;
         this.off = new AbortController();
         const r = this.r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
         r.shadowMap.enabled = true;
@@ -322,9 +324,49 @@ export class Stage {
         this.pop.v = 2.2;
         this.wake();
     }
+    // A mood's pose: hop, turn, lean, height, bend and shut eyes, eased so that changes never jump.
+    feel(dt) {
+        if (this.mood !== this.felt) {
+            this.felt = this.mood;
+            this.since = 0;
+        }
+        const m = this.mood, t = this.since = (this.since ?? 0) + dt, s = Math.sin, live = !this.still;
+        const to = { y: 0, ry: 0, rz: 0, sy: 1, bend: 0, eyes: 0 };
+        if (m === 'loading' && live) {
+            to.rz = s(t * 5) * .1;
+            to.sy = 1 + s(t * 10) * .035;
+        }
+        else if (m === 'success' && live && t < 1.2) {
+            const h = Math.abs(s(t / 1.2 * Math.PI * 2));
+            to.y = h * (t < .6 ? .4 : .18);
+            to.sy = .9 + h * .18;
+        }
+        else if (m === 'error') {
+            if (live && t < .7)
+                to.ry = s(t * 26) * .35 * (1 - t / .7);
+            else {
+                to.sy = .9;
+                to.bend = .06;
+                to.eyes = .5;
+            }
+        }
+        else if (m === 'sleeping') {
+            to.rz = .09;
+            to.sy = .94 + (live ? s(t * 1.6) * .025 : 0);
+            to.eyes = 1;
+        }
+        const now = this.pose3 ??= { y: 0, ry: 0, rz: 0, sy: 1, bend: 0, eyes: 0 }, k = this.still ? 1 : Math.min(1, dt * 18);
+        let left = 0;
+        for (const key of Object.keys(to)) {
+            now[key] += (to[key] - now[key]) * k;
+            left += Math.abs(to[key] - now[key]);
+        }
+        const busy = live && (m === 'loading' || m === 'sleeping' || (m === 'success' && t < 1.2) || (m === 'error' && t < .7));
+        return { ...now, moving: busy || left > .002 };
+    }
     // Small movements. Whole-body ones suit any object; a few objects also move a part of their own.
     act(dt) {
-        const o = info(this.name), kind = this.motion === 'idle' ? o?.idle : this.motion, on = kind && kind !== 'none' && !this.still, t = this.time += on ? dt : 0, a = this.amount = (this.amount ?? 0) + ((on ? 1 : 0) - (this.amount ?? 0)) * Math.min(1, dt * 5), b = this.body, s = Math.sin;
+        const o = info(this.name), f = this.feel(dt), kind = this.mood ? undefined : this.motion === 'idle' ? o?.idle : this.motion, on = kind && kind !== 'none' && !this.still, t = this.time += on ? dt : 0, a = this.amount = (this.amount ?? 0) + ((on ? 1 : 0) - (this.amount ?? 0)) * Math.min(1, dt * 5), b = this.body, s = Math.sin;
         b.rotation.set(0, 0, 0);
         let y = 0, sy = 1, bend = 0;
         if (kind === 'float')
@@ -343,11 +385,14 @@ export class Stage {
         }
         else if (kind === 'breathe')
             sy = 1 + s(t * 1.9) * .022;
-        this.hover = y * a;
-        this.touch.uBend.value = bend * a;
+        b.rotation.y += f.ry;
+        b.rotation.z += f.rz;
+        this.hover = y * a + f.y;
+        this.touch.uBend.value = bend * a + f.bend;
         this.breath = kind === 'beat' ? [1 + (sy - 1) * a, 1 + (sy - 1) * a] : [1 - (sy - 1) * a * .5, 1 + (sy - 1) * a];
+        this.breath = [this.breath[0] * (1 - (f.sy - 1) * .5), this.breath[1] * f.sy];
         const p = t % 3.6;
-        this.touch.uBlink.value = on && o?.second === 'blink' ? Math.max(0, 1 - Math.abs(p - 3.3) / .09) : 0;
+        this.touch.uBlink.value = Math.max(f.eyes, on && o?.second === 'blink' ? Math.max(0, 1 - Math.abs(p - 3.3) / .09) : 0);
         const part = (n) => this.parts.find((m) => m.name === n), about = (m, x, yy, z, k) => { m.scale.setScalar(k); m.position.set(x * (1 - k), yy * (1 - k), z * (1 - k)); };
         if (this.name === 'terminal') {
             const c = part('caret');
@@ -368,7 +413,7 @@ export class Stage {
             if (r)
                 about(r, 0, 1.2, 0, 1 + (on ? s(t * 2.6) * .05 : 0));
         }
-        return !!on || a > .01;
+        return !!on || a > .01 || f.moving;
     }
     /** The other frame an object has for pictures: eyes shut, caret off, a short flame. */
     second(on) { this.touch.uBlink.value = on && info(this.name)?.second === 'blink' ? 1 : 0; this.other = on; for (const m of this.parts) {
