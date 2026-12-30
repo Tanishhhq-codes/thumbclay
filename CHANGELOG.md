@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - `ClayBuddy`, `ClayPeek`, `ClayLump`, `useClayStatus` and `useClayTime`.
 - `ClayLoader` with hop, orbit and morph animations.
