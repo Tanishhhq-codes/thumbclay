@@ -9,7 +9,7 @@ export function setFiles(from) { find = typeof from === 'string' ? inFolder(from
 const Base = (typeof HTMLElement === 'undefined' ? class {
 } : HTMLElement);
 export class ThumbClay extends Base {
-    static observedAttributes = ['name', 'size', 'palette', 'motion', 'mood', 'play', 'press', 'shadow', 'label', 'files'];
+    static observedAttributes = ['name', 'size', 'palette', 'motion', 'mood', 'play', 'press', 'stop-motion', 'shadow', 'label', 'files'];
     connectedCallback() { this.draw(); }
     attributeChangedCallback() { if (this.isConnected)
         this.draw(); }
@@ -33,7 +33,7 @@ export class ThumbClay extends Base {
         }
         else if (!this.hasAttribute('role'))
             this.setAttribute('aria-hidden', 'true');
-        box.className = ['tc', kind && `tc-${kind}`, mood && `tc-mood-${mood}`, at('play') === 'hover' && 'tc-on-hover', this.hasAttribute('press') && 'tc-press'].filter(Boolean).join(' ');
+        box.className = ['tc', kind && `tc-${kind}`, mood && `tc-mood-${mood}`, at('play') === 'hover' && 'tc-on-hover', this.hasAttribute('press') && 'tc-press', this.hasAttribute('stop-motion') && 'tc-stop'].filter(Boolean).join(' ');
         box.style.setProperty('--tc-at', `${(-h / 200).toFixed(2)}s`);
         if (this.hasAttribute('shadow')) {
             const i = document.createElement('i');

@@ -70,6 +70,16 @@ test('pictures, avatars and scenes take a mood', () => {
   assert.match(renderToStaticMarkup(h(thumbclay.ClayScene, { items: [{ name: 'robot', x: 50, y: 50, size: 30, mood: 'error' }] })), /tc-mood-error/);
 });
 
+test('ready-made states have text, a mood and a fitting role', () => {
+  for (const kind of ['loading', 'empty', 'success', 'error', 'not-found', 'offline']) {
+    const html = renderToStaticMarkup(h(thumbclay.ClayState, { kind }));
+    assert.match(html, /tc-mood-/, kind);
+    assert.match(html, kind === 'error' ? /role="alert"/ : /role="status"/, kind);
+  }
+  assert.match(renderToStaticMarkup(h(thumbclay.ClayState, { kind: 'empty', title: 'No invoices' })), /No invoices/);
+  assert.match(renderToStaticMarkup(h(thumbclay.Robot, { stopMotion: true })), /tc-stop/);
+});
+
 test('every object has its own page and link preview on the website', () => {
   for (const o of objects) {
     const page = fs.readFileSync(new URL(`../../site/o/${o.name}/index.html`, import.meta.url), 'utf8');

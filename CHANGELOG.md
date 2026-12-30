@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `ClayState`: ready-made loading, empty, success, error, not-found and offline states.
+- `stopMotion` for claymation-style movement, and an optional squish `sound` for live 3D.
 - Moods for live 3D: `mood="loading"`, `"success"`, `"error"` or `"sleeping"`.
 - The same moods for pictures, `ClayAvatar`, `ClayScene` items and `<thumb-clay>`.
 - Fixed a console error when a live object's canvas had no size yet.

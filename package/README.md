@@ -70,6 +70,23 @@ Pictures, `ClayAvatar`, scene items and `<thumb-clay mood="success">` take the s
 
 `loading` wobbles, `success` hops, `error` shakes its head and slumps, `sleeping` dozes. Leave it out to go back to normal.
 
+## Ready-made states
+
+```jsx
+import { ClayState } from "thumbclay";
+import "thumbclay/styles.css";
+
+<ClayState kind="empty" title="No invoices yet">
+  <button>Create one</button>
+</ClayState>
+```
+
+The kinds are `loading`, `empty`, `success`, `error`, `not-found` and `offline`.
+
+## Stop motion and sound
+
+`stopMotion` makes pictures, states and live 3D move like claymation. On `<thumb-clay>` it is `stop-motion`. `<Clay3D sound />` adds a soft squish when pressed; it is off by default.
+
 ## Any framework
 
 ```html

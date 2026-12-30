@@ -7,7 +7,7 @@ import { by, lights, palettes, type LightSetup } from './looks.js';
 import type { Finish, Light, Mood, Motion, ObjectInfo, Palette } from './types.js';
 
 export interface Look { name: string; palette?: Palette; finish?: Finish; colors?: Record<string, string> }
-export interface StageOptions { yaw?: number; pitch?: number; zoom?: number; files?: string; follow?: boolean; motion?: Motion | 'none'; mood?: Mood; still?: boolean }
+export interface StageOptions { yaw?: number; pitch?: number; zoom?: number; files?: string; follow?: boolean; motion?: Motion | 'none'; mood?: Mood; still?: boolean; stopMotion?: boolean; sound?: boolean }
 export interface PNGOptions { size?: number; background?: string; samples?: number; shadow?: boolean; square?: boolean; crop?: boolean }
 const info = (name?: string) => objects.find((o) => o.name === name) as ObjectInfo | undefined;
 
@@ -113,13 +113,25 @@ export function loadParts(name: string, files = filesUrl): Promise<Record<string
 export const partColor = (look: Look, part: string, n: number) => look.colors?.[part] ?? by(palettes, look.palette).colors[n];
 
 const rad = THREE.MathUtils.degToRad;
+// Claymation runs at about twelve pictures a second.
+const stepped = (t: number, on?: boolean) => (on ? Math.floor(t * 12) / 12 : t);
+// A short wet squish made on the spot, so there is no audio file to download.
+let audio: AudioContext | undefined;
+function squish() {
+  const Ctx = globalThis.AudioContext; if (!Ctx) return; const a = audio ??= new Ctx(); void a.resume();
+  const t = a.currentTime, o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(190 + Math.random() * 60, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.16);
+  f.type = 'lowpass'; f.Q.value = 9; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(140, t + 0.16);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  o.connect(f).connect(g).connect(a.destination); o.start(t); o.stop(t + 0.2);
+}
 type Spring = { x: number; v: number; to: number };
 export class Stage {
-  yaw: number; pitch: number; toYaw: number; toPitch: number; zoom: number; still: boolean; motion: Motion | 'none'; files: string; name?: string; onpress?: () => void; mood?: Mood;
+  yaw: number; pitch: number; toYaw: number; toPitch: number; zoom: number; still: boolean; motion: Motion | 'none'; files: string; name?: string; onpress?: () => void; mood?: Mood; stopMotion?: boolean; sound?: boolean;
   readonly canvas: HTMLCanvasElement;
   /** @internal */ [key: string]: any;
   constructor(canvas: HTMLCanvasElement, o: StageOptions = {}) {
-    this.canvas = canvas; this.yaw = this.toYaw = this.baseYaw = o.yaw ?? -28; this.pitch = this.toPitch = this.basePitch = o.pitch ?? 14; this.zoom = o.zoom ?? 1; this.files = o.files ?? filesUrl; this.motion = o.motion ?? 'none'; this.still = o.still ?? false; this.mood = o.mood; this.off = new AbortController();
+    this.canvas = canvas; this.yaw = this.toYaw = this.baseYaw = o.yaw ?? -28; this.pitch = this.toPitch = this.basePitch = o.pitch ?? 14; this.zoom = o.zoom ?? 1; this.files = o.files ?? filesUrl; this.motion = o.motion ?? 'none'; this.still = o.still ?? false; this.mood = o.mood; this.stopMotion = o.stopMotion; this.sound = o.sound; this.off = new AbortController();
     const r = this.r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.setClearColor(0, 0); r.autoClear = false;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(24, 1, 1, 40);
@@ -195,20 +207,20 @@ export class Stage {
   // A mood's pose: hop, turn, lean, height, bend and shut eyes, eased so that changes never jump.
   private feel(dt: number) {
     if (this.mood !== this.felt) { this.felt = this.mood; this.since = 0; }
-    const m = this.mood, t = this.since = (this.since ?? 0) + dt, s = Math.sin, live = !this.still;
+    const m = this.mood, t = stepped(this.since = (this.since ?? 0) + dt, this.stopMotion), s = Math.sin, live = !this.still;
     const to = { y: 0, ry: 0, rz: 0, sy: 1, bend: 0, eyes: 0 };
     if (m === 'loading' && live) { to.rz = s(t * 5) * .1; to.sy = 1 + s(t * 10) * .035; }
     else if (m === 'success' && live && t < 1.2) { const h = Math.abs(s(t / 1.2 * Math.PI * 2)); to.y = h * (t < .6 ? .4 : .18); to.sy = .9 + h * .18; }
     else if (m === 'error') { if (live && t < .7) to.ry = s(t * 26) * .35 * (1 - t / .7); else { to.sy = .9; to.bend = .06; to.eyes = .5; } }
     else if (m === 'sleeping') { to.rz = .09; to.sy = .94 + (live ? s(t * 1.6) * .025 : 0); to.eyes = 1; }
-    const now = this.pose3 ??= { y: 0, ry: 0, rz: 0, sy: 1, bend: 0, eyes: 0 }, k = this.still ? 1 : Math.min(1, dt * 18);
+    const now = this.pose3 ??= { y: 0, ry: 0, rz: 0, sy: 1, bend: 0, eyes: 0 }, k = this.still || this.stopMotion ? 1 : Math.min(1, dt * 18);
     let left = 0; for (const key of Object.keys(to) as (keyof typeof to)[]) { now[key] += (to[key] - now[key]) * k; left += Math.abs(to[key] - now[key]); }
     const busy = live && (m === 'loading' || m === 'sleeping' || (m === 'success' && t < 1.2) || (m === 'error' && t < .7));
     return { ...now, moving: busy || left > .002 };
   }
   // Small movements. Whole-body ones suit any object; a few objects also move a part of their own.
   private act(dt: number) {
-    const o = info(this.name), f = this.feel(dt), kind = this.mood ? undefined : this.motion === 'idle' ? o?.idle : this.motion, on = kind && kind !== 'none' && !this.still, t = this.time += on ? dt : 0, a = this.amount = (this.amount ?? 0) + ((on ? 1 : 0) - (this.amount ?? 0)) * Math.min(1, dt * 5), b = this.body, s = Math.sin;
+    const o = info(this.name), f = this.feel(dt), kind = this.mood ? undefined : this.motion === 'idle' ? o?.idle : this.motion, on = kind && kind !== 'none' && !this.still, t = stepped(this.time += on ? dt : 0, this.stopMotion), a = this.amount = (this.amount ?? 0) + ((on ? 1 : 0) - (this.amount ?? 0)) * Math.min(1, dt * 5), b = this.body, s = Math.sin;
     b.rotation.set(0, 0, 0); let y = 0, sy = 1, bend = 0;
     if (kind === 'float') y = (s(t * 1.7) * .5 + .5) * .16; else if (kind === 'sway') bend = s(t * 1.5) * .045; else if (kind === 'beat') { const p = (t * .9) % 1; sy = 1 + (Math.exp(-((p - .12) ** 2) / .003) + .6 * Math.exp(-((p - .34) ** 2) / .004)) * .075; } else if (kind === 'turn') b.rotation.y = s(t * .8) * .6; else if (kind === 'wiggle') { const p = t % 3.4; b.rotation.z = p < .9 ? s(p * 21) * .07 * (1 - p / .9) : 0; } else if (kind === 'breathe') sy = 1 + s(t * 1.9) * .022;
     b.rotation.y += f.ry; b.rotation.z += f.rz; this.hover = y * a + f.y; this.touch.uBend.value = bend * a + f.bend; this.breath = kind === 'beat' ? [1 + (sy - 1) * a, 1 + (sy - 1) * a] : [1 - (sy - 1) * a * .5, 1 + (sy - 1) * a];
@@ -266,7 +278,7 @@ export class Stage {
     const hit = (e: PointerEvent) => { const b = c.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), this.cam); return ray.intersectObjects(this.parts, false)[0]; };
     c.addEventListener('pointerdown', (e) => {
       if (e.button) return; this.held = true; from = { x: e.clientX, y: e.clientY, yaw: this.toYaw, pitch: this.toPitch, turned: false }; this.cam.clearViewOffset(); const h = hit(e); c.setPointerCapture(e.pointerId);
-      if (h) { this.press(h.point, ray.ray.direction); this.dent.to = 0.3; this.pop.to = 0.9; from.hit = true; }
+      if (h) { this.press(h.point, ray.ray.direction); this.dent.to = 0.3; this.pop.to = 0.9; if (this.sound) squish(); from.hit = true; }
     }, sig);
     c.addEventListener('pointermove', (e) => {
       if (!from) { if (e.pointerType === 'mouse') { this.cam.clearViewOffset(); c.style.cursor = hit(e) ? 'pointer' : 'grab'; } return; }
@@ -278,7 +290,7 @@ export class Stage {
   }
   private press(point: THREE.Vector3, dir: THREE.Vector3) { this.touch.uAt.value.copy(this.body.worldToLocal(point.clone())); this.touch.uDir.value.copy(dir).normalize(); this.wake(); }
   private let() { this.dent.to = 0; this.pop.to = 1; this.wake(); }
-  squeeze() { this.pop.v = -4; this.wake(); }
+  squeeze() { if (this.sound) squish(); this.pop.v = -4; this.wake(); }
   /** A PNG of what is on the stage. crop trims empty space round it. */
   async png({ size = 2048, background = '', samples = 48, shadow = true, square = false, crop = false }: PNGOptions = {}): Promise<Blob> {
     const keep = [this.w, this.h]; this.busy = true;

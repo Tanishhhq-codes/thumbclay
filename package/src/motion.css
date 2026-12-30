@@ -40,4 +40,5 @@
 @keyframes tc-success{0%,50%,100%{transform:translateY(0) scale(1.08,.9)}25%{transform:translateY(-18%) scale(.94,1.08)}72%{transform:translateY(-8%) scale(.97,1.04)}90%{transform:translateY(0) scale(1)}100%{transform:translateY(0) scale(1)}}
 @keyframes tc-error{0%{transform:rotate(0)}15%{transform:translateX(-8%) rotate(-5deg)}35%{transform:translateX(7%) rotate(4deg)}55%{transform:translateX(-5%) rotate(-3deg)}75%{transform:translateX(3%) rotate(2deg)}100%{transform:rotate(-3deg) scale(1.04,.9)}}
 @keyframes tc-sleeping{0%,100%{transform:rotate(-5deg) scale(1.02,.95)}50%{transform:rotate(-5deg) scale(1,.98)}}
+.tc-stop .tc-body,.tc-stop .tc-shadow{animation-timing-function:steps(3,end)!important}
 @media(prefers-reduced-motion:reduce){.tc *{animation:none!important;transition:none!important}}

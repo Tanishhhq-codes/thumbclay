@@ -128,6 +128,31 @@ export function loadParts(name, files = filesUrl) {
 }
 export const partColor = (look, part, n) => look.colors?.[part] ?? by(palettes, look.palette).colors[n];
 const rad = THREE.MathUtils.degToRad;
+// Claymation runs at about twelve pictures a second.
+const stepped = (t, on) => (on ? Math.floor(t * 12) / 12 : t);
+// A short wet squish made on the spot, so there is no audio file to download.
+let audio;
+function squish() {
+    const Ctx = globalThis.AudioContext;
+    if (!Ctx)
+        return;
+    const a = audio ??= new Ctx();
+    void a.resume();
+    const t = a.currentTime, o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(190 + Math.random() * 60, t);
+    o.frequency.exponentialRampToValueAtTime(55, t + 0.16);
+    f.type = 'lowpass';
+    f.Q.value = 9;
+    f.frequency.setValueAtTime(900, t);
+    f.frequency.exponentialRampToValueAtTime(140, t + 0.16);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.18, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    o.connect(f).connect(g).connect(a.destination);
+    o.start(t);
+    o.stop(t + 0.2);
+}
 export class Stage {
     yaw;
     pitch;
@@ -140,6 +165,8 @@ export class Stage {
     name;
     onpress;
     mood;
+    stopMotion;
+    sound;
     canvas;
     constructor(canvas, o = {}) {
         this.canvas = canvas;
@@ -150,6 +177,8 @@ export class Stage {
         this.motion = o.motion ?? 'none';
         this.still = o.still ?? false;
         this.mood = o.mood;
+        this.stopMotion = o.stopMotion;
+        this.sound = o.sound;
         this.off = new AbortController();
         const r = this.r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
         r.shadowMap.enabled = true;
@@ -330,7 +359,7 @@ export class Stage {
             this.felt = this.mood;
             this.since = 0;
         }
-        const m = this.mood, t = this.since = (this.since ?? 0) + dt, s = Math.sin, live = !this.still;
+        const m = this.mood, t = stepped(this.since = (this.since ?? 0) + dt, this.stopMotion), s = Math.sin, live = !this.still;
         const to = { y: 0, ry: 0, rz: 0, sy: 1, bend: 0, eyes: 0 };
         if (m === 'loading' && live) {
             to.rz = s(t * 5) * .1;
@@ -355,7 +384,7 @@ export class Stage {
             to.sy = .94 + (live ? s(t * 1.6) * .025 : 0);
             to.eyes = 1;
         }
-        const now = this.pose3 ??= { y: 0, ry: 0, rz: 0, sy: 1, bend: 0, eyes: 0 }, k = this.still ? 1 : Math.min(1, dt * 18);
+        const now = this.pose3 ??= { y: 0, ry: 0, rz: 0, sy: 1, bend: 0, eyes: 0 }, k = this.still || this.stopMotion ? 1 : Math.min(1, dt * 18);
         let left = 0;
         for (const key of Object.keys(to)) {
             now[key] += (to[key] - now[key]) * k;
@@ -366,7 +395,7 @@ export class Stage {
     }
     // Small movements. Whole-body ones suit any object; a few objects also move a part of their own.
     act(dt) {
-        const o = info(this.name), f = this.feel(dt), kind = this.mood ? undefined : this.motion === 'idle' ? o?.idle : this.motion, on = kind && kind !== 'none' && !this.still, t = this.time += on ? dt : 0, a = this.amount = (this.amount ?? 0) + ((on ? 1 : 0) - (this.amount ?? 0)) * Math.min(1, dt * 5), b = this.body, s = Math.sin;
+        const o = info(this.name), f = this.feel(dt), kind = this.mood ? undefined : this.motion === 'idle' ? o?.idle : this.motion, on = kind && kind !== 'none' && !this.still, t = stepped(this.time += on ? dt : 0, this.stopMotion), a = this.amount = (this.amount ?? 0) + ((on ? 1 : 0) - (this.amount ?? 0)) * Math.min(1, dt * 5), b = this.body, s = Math.sin;
         b.rotation.set(0, 0, 0);
         let y = 0, sy = 1, bend = 0;
         if (kind === 'float')
@@ -559,6 +588,8 @@ export class Stage {
                 this.press(h.point, ray.ray.direction);
                 this.dent.to = 0.3;
                 this.pop.to = 0.9;
+                if (this.sound)
+                    squish();
                 from.hit = true;
             }
         }, sig);
@@ -600,7 +631,8 @@ export class Stage {
     }
     press(point, dir) { this.touch.uAt.value.copy(this.body.worldToLocal(point.clone())); this.touch.uDir.value.copy(dir).normalize(); this.wake(); }
     let() { this.dent.to = 0; this.pop.to = 1; this.wake(); }
-    squeeze() { this.pop.v = -4; this.wake(); }
+    squeeze() { if (this.sound)
+        squish(); this.pop.v = -4; this.wake(); }
     /** A PNG of what is on the stage. crop trims empty space round it. */
     async png({ size = 2048, background = '', samples = 48, shadow = true, square = false, crop = false } = {}) {
         const keep = [this.w, this.h];

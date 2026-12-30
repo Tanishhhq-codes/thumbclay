@@ -17,6 +17,8 @@ export interface PictureProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'chi
   play?: 'always' | 'hover';
   /** Squash when pressed. */
   press?: boolean;
+  /** Move in steps, like claymation. Needs thumbclay/styles.css. */
+  stopMotion?: boolean;
   /** A soft shadow on the ground. */
   shadow?: boolean;
   /** Text for screen readers. Leave it out for decoration. */
@@ -28,12 +30,12 @@ export interface ClayProps extends PictureProps { name: ClayName }
 
 // Neighbours start at different moments, the same on the server and in the browser.
 const offset = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 997; return `${(-h / 200).toFixed(2)}s`; };
-export function picture(name: string, { size = 96, palette = 'press', motion, mood, play = 'always', press, shadow, label, files = filesUrl, className, style, ...rest }: PictureProps, own?: string[]): ReactElement {
+export function picture(name: string, { size = 96, palette = 'press', motion, mood, play = 'always', press, stopMotion, shadow, label, files = filesUrl, className, style, ...rest }: PictureProps, own?: string[]): ReactElement {
   const o = objects.find((x) => x.name === name) as ObjectInfo | undefined, kind = mood ? undefined : motion === 'idle' ? o?.idle : motion, shut = mood === 'sleeping' && o?.second === 'blink';
   const src = (f: string, i: number) => (own?.[i] && palette === 'press' ? own[i] : `${files}/img/${palette}/${name}${f}.webp`);
   const img = { alt: '', width: size, height: size, draggable: false, decoding: 'async' as const };
   return (
-    <span {...rest} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} className={['tc', kind && `tc-${kind}`, mood && `tc-mood-${mood}`, play === 'hover' && 'tc-on-hover', press && 'tc-press', className].filter(Boolean).join(' ')}
+    <span {...rest} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} className={['tc', kind && `tc-${kind}`, mood && `tc-mood-${mood}`, play === 'hover' && 'tc-on-hover', press && 'tc-press', stopMotion && 'tc-stop', className].filter(Boolean).join(' ')}
       style={{ position: 'relative', display: 'inline-block', width: size, height: size, lineHeight: 0, '--tc-at': offset(name), ...style } as CSSProperties}>
       {shadow && <i className="tc-shadow" />}
       <span className="tc-body" style={{ position: 'absolute', inset: 0 }}>
