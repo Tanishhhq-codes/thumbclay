@@ -4,7 +4,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { filesUrl } from './base.js';
 import { objects } from './data.js';
 import { by, lights, palettes } from './looks.js';
-const info = (name) => objects.find((o) => o.name === name);
+const made = new Map();
+const info = (name) => (made.get(name ?? '') ?? objects.find((o) => o.name === name));
+/** Something you built yourself: its parts as geometries with position, normal, color and eye. Show it with set() or become(). */
+export function addObject(o, parts, files = filesUrl) { made.set(o.name, o); cache.set(`${files}/objects/${o.name}.glb`, Promise.resolve(parts)); }
 const FINISH = {
     clay: { roughness: 0.62, sheen: 0.35, sheenRoughness: 0.6, specularIntensity: 0.55, bump: 1 },
     matte: { roughness: 1, sheen: 0.25, sheenRoughness: 1, specularIntensity: 0.12, bump: 0.25 },
@@ -167,6 +170,7 @@ export class Stage {
     mood;
     stopMotion;
     sound;
+    voice;
     canvas;
     constructor(canvas, o = {}) {
         this.canvas = canvas;
@@ -359,6 +363,7 @@ export class Stage {
             this.felt = this.mood;
             this.since = 0;
         }
+        this.speech = this.mood !== 'talking' || this.still ? 0 : this.voice ?? Math.max(0, Math.sin(this.time * 17) * .55 + Math.sin(this.time * 7.3) * .45);
         const m = this.mood, t = stepped(this.since = (this.since ?? 0) + dt, this.stopMotion), s = Math.sin, live = !this.still;
         const to = { y: 0, ry: 0, rz: 0, sy: 1, bend: 0, eyes: 0 };
         if (m === 'loading' && live) {
@@ -379,6 +384,20 @@ export class Stage {
                 to.eyes = .5;
             }
         }
+        else if (m === 'listening') {
+            to.rz = -.1;
+            to.bend = -.03;
+            to.sy = 1.02 + (live ? s(t * 3) * .012 : 0);
+        }
+        else if (m === 'thinking') {
+            to.ry = .3 + (live ? s(t * 1.3) * .12 : 0);
+            to.rz = .05;
+            to.sy = .98 + (live ? s(t * 2.6) * .015 : 0);
+        }
+        else if (m === 'talking') {
+            to.sy = 1 + this.speech * .05;
+            to.rz = live ? s(t * 2.4) * .04 : 0;
+        }
         else if (m === 'sleeping') {
             to.rz = .09;
             to.sy = .94 + (live ? s(t * 1.6) * .025 : 0);
@@ -390,12 +409,12 @@ export class Stage {
             now[key] += (to[key] - now[key]) * k;
             left += Math.abs(to[key] - now[key]);
         }
-        const busy = live && (m === 'loading' || m === 'sleeping' || (m === 'success' && t < 1.2) || (m === 'error' && t < .7));
+        const busy = live && (m === 'loading' || m === 'sleeping' || m === 'listening' || m === 'thinking' || m === 'talking' || (m === 'success' && t < 1.2) || (m === 'error' && t < .7));
         return { ...now, moving: busy || left > .002 };
     }
     // Small movements. Whole-body ones suit any object; a few objects also move a part of their own.
     act(dt) {
-        const o = info(this.name), f = this.feel(dt), kind = this.mood ? undefined : this.motion === 'idle' ? o?.idle : this.motion, on = kind && kind !== 'none' && !this.still, t = stepped(this.time += on ? dt : 0, this.stopMotion), a = this.amount = (this.amount ?? 0) + ((on ? 1 : 0) - (this.amount ?? 0)) * Math.min(1, dt * 5), b = this.body, s = Math.sin;
+        const o = info(this.name), f = this.feel(dt), kind = this.mood ? undefined : this.motion === 'idle' ? o?.idle : this.motion, on = kind && kind !== 'none' && !this.still, t = stepped(this.time += on || this.mood ? dt : 0, this.stopMotion), a = this.amount = (this.amount ?? 0) + ((on ? 1 : 0) - (this.amount ?? 0)) * Math.min(1, dt * 5), b = this.body, s = Math.sin;
         b.rotation.set(0, 0, 0);
         let y = 0, sy = 1, bend = 0;
         if (kind === 'float')
@@ -423,6 +442,35 @@ export class Stage {
         const p = t % 3.6;
         this.touch.uBlink.value = Math.max(f.eyes, on && o?.second === 'blink' ? Math.max(0, 1 - Math.abs(p - 3.3) / .09) : 0);
         const part = (n) => this.parts.find((m) => m.name === n), about = (m, x, yy, z, k) => { m.scale.setScalar(k); m.position.set(x * (1 - k), yy * (1 - k), z * (1 - k)); };
+        // Characters: a talking mouth opens with the voice, and thinking eyes look up.
+        const talk = part('talk'), mouth = part('mouth'), eyes = part('eyes'), pupils = part('pupils');
+        if (talk && mouth) {
+            const open = this.mood === 'talking';
+            talk.visible = open;
+            mouth.visible = !open;
+            if (open) {
+                const g = talk.geometry;
+                g.boundingBox ?? g.computeBoundingBox();
+                const q = g.boundingBox, cy = (q.min.y + q.max.y) / 2, k = .25 + this.speech * .95;
+                talk.scale.set(1.1 - k * .15, k, 1);
+                talk.position.y = cy * (1 - k);
+            }
+            const sad = this.mood === 'error', mg = mouth.geometry;
+            mg.boundingBox ?? mg.computeBoundingBox();
+            const mc = mg.boundingBox.min.y + mg.boundingBox.max.y;
+            mouth.rotation.z = sad ? Math.PI : 0;
+            mouth.position.y = sad ? mc : 0;
+            const tooth = part('tooth');
+            if (tooth)
+                tooth.visible = !sad && !open;
+            if (pupils)
+                pupils.visible = this.touch.uBlink.value < .75;
+            const up = this.mood === 'thinking' ? 1 : 0;
+            this.look = (this.look ?? 0) + (up - (this.look ?? 0)) * Math.min(1, dt * 8);
+            for (const e of [eyes, pupils])
+                if (e)
+                    e.position.set(.03 * this.look, .045 * this.look, 0);
+        }
         if (this.name === 'terminal') {
             const c = part('caret');
             if (c)

@@ -9,7 +9,10 @@ import type { Finish, Light, Mood, Motion, ObjectInfo, Palette } from './types.j
 export interface Look { name: string; palette?: Palette; finish?: Finish; colors?: Record<string, string> }
 export interface StageOptions { yaw?: number; pitch?: number; zoom?: number; files?: string; follow?: boolean; motion?: Motion | 'none'; mood?: Mood; still?: boolean; stopMotion?: boolean; sound?: boolean }
 export interface PNGOptions { size?: number; background?: string; samples?: number; shadow?: boolean; square?: boolean; crop?: boolean }
-const info = (name?: string) => objects.find((o) => o.name === name) as ObjectInfo | undefined;
+const made = new Map<string, ObjectInfo>();
+const info = (name?: string) => (made.get(name ?? '') ?? objects.find((o) => o.name === name)) as ObjectInfo | undefined;
+/** Something you built yourself: its parts as geometries with position, normal, color and eye. Show it with set() or become(). */
+export function addObject(o: ObjectInfo, parts: Record<string, THREE.BufferGeometry>, files = filesUrl) { made.set(o.name, o); cache.set(`${files}/objects/${o.name}.glb`, Promise.resolve(parts)); }
 
 const FINISH: Record<Finish, any> = {
   clay: { roughness: 0.62, sheen: 0.35, sheenRoughness: 0.6, specularIntensity: 0.55, bump: 1 },
@@ -127,7 +130,7 @@ function squish() {
 }
 type Spring = { x: number; v: number; to: number };
 export class Stage {
-  yaw: number; pitch: number; toYaw: number; toPitch: number; zoom: number; still: boolean; motion: Motion | 'none'; files: string; name?: string; onpress?: () => void; mood?: Mood; stopMotion?: boolean; sound?: boolean;
+  yaw: number; pitch: number; toYaw: number; toPitch: number; zoom: number; still: boolean; motion: Motion | 'none'; files: string; name?: string; onpress?: () => void; mood?: Mood; stopMotion?: boolean; sound?: boolean; voice?: number;
   readonly canvas: HTMLCanvasElement;
   /** @internal */ [key: string]: any;
   constructor(canvas: HTMLCanvasElement, o: StageOptions = {}) {
@@ -207,26 +210,36 @@ export class Stage {
   // A mood's pose: hop, turn, lean, height, bend and shut eyes, eased so that changes never jump.
   private feel(dt: number) {
     if (this.mood !== this.felt) { this.felt = this.mood; this.since = 0; }
+    this.speech = this.mood !== 'talking' || this.still ? 0 : this.voice ?? Math.max(0, Math.sin(this.time * 17) * .55 + Math.sin(this.time * 7.3) * .45);
     const m = this.mood, t = stepped(this.since = (this.since ?? 0) + dt, this.stopMotion), s = Math.sin, live = !this.still;
     const to = { y: 0, ry: 0, rz: 0, sy: 1, bend: 0, eyes: 0 };
     if (m === 'loading' && live) { to.rz = s(t * 5) * .1; to.sy = 1 + s(t * 10) * .035; }
     else if (m === 'success' && live && t < 1.2) { const h = Math.abs(s(t / 1.2 * Math.PI * 2)); to.y = h * (t < .6 ? .4 : .18); to.sy = .9 + h * .18; }
     else if (m === 'error') { if (live && t < .7) to.ry = s(t * 26) * .35 * (1 - t / .7); else { to.sy = .9; to.bend = .06; to.eyes = .5; } }
+    else if (m === 'listening') { to.rz = -.1; to.bend = -.03; to.sy = 1.02 + (live ? s(t * 3) * .012 : 0); }
+    else if (m === 'thinking') { to.ry = .3 + (live ? s(t * 1.3) * .12 : 0); to.rz = .05; to.sy = .98 + (live ? s(t * 2.6) * .015 : 0); }
+    else if (m === 'talking') { to.sy = 1 + this.speech * .05; to.rz = live ? s(t * 2.4) * .04 : 0; }
     else if (m === 'sleeping') { to.rz = .09; to.sy = .94 + (live ? s(t * 1.6) * .025 : 0); to.eyes = 1; }
     const now = this.pose3 ??= { y: 0, ry: 0, rz: 0, sy: 1, bend: 0, eyes: 0 }, k = this.still || this.stopMotion ? 1 : Math.min(1, dt * 18);
     let left = 0; for (const key of Object.keys(to) as (keyof typeof to)[]) { now[key] += (to[key] - now[key]) * k; left += Math.abs(to[key] - now[key]); }
-    const busy = live && (m === 'loading' || m === 'sleeping' || (m === 'success' && t < 1.2) || (m === 'error' && t < .7));
+    const busy = live && (m === 'loading' || m === 'sleeping' || m === 'listening' || m === 'thinking' || m === 'talking' || (m === 'success' && t < 1.2) || (m === 'error' && t < .7));
     return { ...now, moving: busy || left > .002 };
   }
   // Small movements. Whole-body ones suit any object; a few objects also move a part of their own.
   private act(dt: number) {
-    const o = info(this.name), f = this.feel(dt), kind = this.mood ? undefined : this.motion === 'idle' ? o?.idle : this.motion, on = kind && kind !== 'none' && !this.still, t = stepped(this.time += on ? dt : 0, this.stopMotion), a = this.amount = (this.amount ?? 0) + ((on ? 1 : 0) - (this.amount ?? 0)) * Math.min(1, dt * 5), b = this.body, s = Math.sin;
+    const o = info(this.name), f = this.feel(dt), kind = this.mood ? undefined : this.motion === 'idle' ? o?.idle : this.motion, on = kind && kind !== 'none' && !this.still, t = stepped(this.time += on || this.mood ? dt : 0, this.stopMotion), a = this.amount = (this.amount ?? 0) + ((on ? 1 : 0) - (this.amount ?? 0)) * Math.min(1, dt * 5), b = this.body, s = Math.sin;
     b.rotation.set(0, 0, 0); let y = 0, sy = 1, bend = 0;
     if (kind === 'float') y = (s(t * 1.7) * .5 + .5) * .16; else if (kind === 'sway') bend = s(t * 1.5) * .045; else if (kind === 'beat') { const p = (t * .9) % 1; sy = 1 + (Math.exp(-((p - .12) ** 2) / .003) + .6 * Math.exp(-((p - .34) ** 2) / .004)) * .075; } else if (kind === 'turn') b.rotation.y = s(t * .8) * .6; else if (kind === 'wiggle') { const p = t % 3.4; b.rotation.z = p < .9 ? s(p * 21) * .07 * (1 - p / .9) : 0; } else if (kind === 'breathe') sy = 1 + s(t * 1.9) * .022;
     b.rotation.y += f.ry; b.rotation.z += f.rz; this.hover = y * a + f.y; this.touch.uBend.value = bend * a + f.bend; this.breath = kind === 'beat' ? [1 + (sy - 1) * a, 1 + (sy - 1) * a] : [1 - (sy - 1) * a * .5, 1 + (sy - 1) * a];
     this.breath = [this.breath[0] * (1 - (f.sy - 1) * .5), this.breath[1] * f.sy];
     const p = t % 3.6; this.touch.uBlink.value = Math.max(f.eyes, on && o?.second === 'blink' ? Math.max(0, 1 - Math.abs(p - 3.3) / .09) : 0);
     const part = (n: string) => this.parts.find((m) => m.name === n), about = (m: any, x: number, yy: number, z: number, k: number) => { m.scale.setScalar(k); m.position.set(x * (1 - k), yy * (1 - k), z * (1 - k)); };
+    // Characters: a talking mouth opens with the voice, and thinking eyes look up.
+    const talk = part('talk'), mouth = part('mouth'), eyes = part('eyes'), pupils = part('pupils');
+    if (talk && mouth) { const open = this.mood === 'talking'; talk.visible = open; mouth.visible = !open; if (open) { const g = talk.geometry; g.boundingBox ?? g.computeBoundingBox(); const q = g.boundingBox, cy = (q.min.y + q.max.y) / 2, k = .25 + this.speech * .95; talk.scale.set(1.1 - k * .15, k, 1); talk.position.y = cy * (1 - k); }
+      const sad = this.mood === 'error', mg = mouth.geometry; mg.boundingBox ?? mg.computeBoundingBox(); const mc = mg.boundingBox.min.y + mg.boundingBox.max.y; mouth.rotation.z = sad ? Math.PI : 0; mouth.position.y = sad ? mc : 0;
+      const tooth = part('tooth'); if (tooth) tooth.visible = !sad && !open; if (pupils) pupils.visible = this.touch.uBlink.value < .75;
+      const up = this.mood === 'thinking' ? 1 : 0; this.look = (this.look ?? 0) + (up - (this.look ?? 0)) * Math.min(1, dt * 8); for (const e of [eyes, pupils]) if (e) e.position.set(.03 * this.look, .045 * this.look, 0); }
     if (this.name === 'terminal') { const c = part('caret'); if (c) c.visible = !on || t % 1.1 < .65; }
     if (this.name === 'rocket') { const f = part('flame'); if (f) { const g = f.geometry; g.boundingBox ?? g.computeBoundingBox(); const q = g.boundingBox; about(f, (q.min.x + q.max.x) / 2, q.max.y, (q.min.z + q.max.z) / 2, 1 + (on ? s(t * 23) * .09 + s(t * 37) * .06 : 0)); } }
     if (this.name === 'bulb') { const r = part('rays'); if (r) about(r, 0, 1.2, 0, 1 + (on ? s(t * 2.6) * .05 : 0)); }
