@@ -1,9 +1,10 @@
-// The page: hero, library, motions, playground, docs.
+// The page: story, library, playground, scenes, docs.
 import { finishes, lights, palettes } from '../thumbclay/catalog.js';
 import { objects } from '../thumbclay/data.js';
 import { avatarFor } from '../thumbclay/avatar.js';
 import { docs } from './docs.js';
 import { sceneBuilder } from './scene.js';
+import { story } from './story.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, by = (l, id) => l.find((x) => x.id === id) ?? l[0], catalog = objects.map((o) => ({ ...o, id: o.name })), info = (id) => catalog.find((o) => o.id === id), framed = window.top !== window;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, nice = (s) => (s[0].toUpperCase() + s.slice(1)).replace(/(\d+)$/, ' $1'), pressed = (box, id) => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === id));
@@ -118,17 +119,13 @@ $('zip').onclick = async () => { const b = $('zip'); b.disabled = true; b.textCo
 const scene = sceneBuilder({ objects, palettes, pic, open, say, copy });
 
 // ---------- motions, finishes, footer
-$('moves').innerHTML = [['float', 'rocket', 'Float'], ['sway', 'plant', 'Sway'], ['beat', 'heart', 'Beat'], ['turn', 'gear', 'Turn'], ['wiggle', 'pencil', 'Wiggle'], ['breathe', 'mushroom', 'Breathe']].map(([m, n, l]) => `<li>${el(n, `motion="${m}" shadow press loading="lazy"`)}<b>${l}</b></li>`).join('');
-$('cards').innerHTML = [['clay', 'lilac', 'Soft, with fingerprints'], ['matte', 'raise', 'Dry and even'], ['glossy', 'sage', 'Glazed and wet'], ['jelly', 'rose', 'Gel that lets light in']].map(([id, c, t]) => `<button data-id="${id}" style="--c:var(--${c})"><img src="img/finish-${id}.webp" alt="" width="900" height="900" loading="lazy"><b>${by(finishes, id).label}</b><span>${t}</span></button>`).join('');
-on('cards', (finish) => { change({ name: 'mushroom', finish, colors: look.name === 'mushroom' ? look.colors : {} }); visit('playground'); });
-$('line').innerHTML = ['cactus', 'robot', 'heart', 'computer', 'mushroom', 'rocket', 'star', 'icecream'].map((n) => el(n, 'motion="idle" press loading="lazy"')).join('');
 document.querySelectorAll('.demo thumb-clay').forEach((e) => e.draw());
 
 // ---------- docs, and which view is showing
 $('view-docs').innerHTML = docs(catalog, el);
 // Little pictures that are off screen stop moving.
 const rest = new IntersectionObserver((list) => list.forEach((e) => e.target.classList.toggle('resting', !e.isIntersecting)), { rootMargin: '80px' });
-document.querySelectorAll('#shelf li, #line, #moves, #view-docs').forEach((e) => rest.observe(e));
+document.querySelectorAll('#shelf li, #view-docs').forEach((e) => rest.observe(e));
 $('view-docs').addEventListener('click', (e) => { const m = e.target.closest('[data-mood]'); if (m && docStage) { docStage.mood = m.dataset.mood === 'none' ? undefined : m.dataset.mood; docStage.felt = null; docStage.wake(); m.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === m)); } });
 $('view-docs').addEventListener('click', (e) => { const b = e.target.closest('.box button'); if (b) copy(b.parentElement.querySelector('code').textContent, 'Copied'); });
 const face = () => { const a = avatarFor($('who').value), pic_ = $('facepic'); open(a.palette).then(() => { pic_.setAttribute('palette', a.palette); pic_.setAttribute('name', a.object); $('face').style.background = a.background; $('facename').textContent = `${info(a.object).label}, ${a.palette}`; }).catch(() => say('That picture did not load')); };
@@ -147,23 +144,15 @@ const bar = () => { const y = scrollY, r = $('playground').getBoundingClientRect
 addEventListener('scroll', bar, { passive: true }); bar();
 
 // ---------- the big lump of clay
-const tour = 'robot rocket cactus donut computer heart mushroom camera star icecream gamepad plant cupcake bug envelope moon'.split(' '), fields = { robot: 'lilac', rocket: 'sky', cactus: 'butter', donut: 'sage', computer: 'lilac', heart: 'butter', mushroom: 'sage', camera: 'sky', star: 'lilac', icecream: 'butter', gamepad: 'sage', plant: 'rose', cupcake: 'sky', bug: 'sage', envelope: 'rose', moon: 'lilac' };
-let step = 0, Stage = null, busy = false;
-$('print').innerHTML = Array.from({ length: 9 }, (_, i) => { const x = 34 + i * 42, y = 48 + i * 46; return `<path d="M${400 - 400 + x} ${880 - i * 8}C${x - 26} ${y - 30 + i * 14} ${800 - x + 26} ${y - 30 + i * 14} ${800 - x} ${880 - i * 8 - (i % 3) * 60}"/>`; }).join('');
-const heroText = (n) => { const o = info(n); $('heroname').textContent = o.label; $('herocode').innerHTML = `import { <b>${o.component}</b> } from "thumbclay";\n\n&lt;<b>${o.component}</b> motion="idle" /&gt;`; $('home').style.setProperty('--field', `var(--${fields[n]})`); }; heroText(tour[0]);
-$('herocopy').onclick = () => copy($('herocode').textContent, 'Code copied'); $('install').onclick = () => copy('npm i thumbclay', 'Install command copied');
+let Stage = null;
 function small(id, name, next) { const s = new Stage($(id), { files: '.', zoom: 1.12, still: calm, motion: 'idle' }); let i = 0; s.controls(); s.set({ name }); s.onpress = () => { i = (i + 1) % next.length; s.become({ name: next[i] }); }; return s; }
 paint(); route(true);
+const loadStage = async () => (await import('../thumbclay/stage.js')).Stage;
+story({ copy, loadStage }).catch((e) => console.warn(e));
 try {
   ({ Stage } = await import('../thumbclay/stage.js'));
-  const hero = new Stage($('heroclay'), { files: '.', zoom: 1.42, pitch: 10, follow: true, motion: 'idle', still: calm }); hero.controls(); window.hero = hero; await hero.set({ name: tour[0] });
-  // The still picture stays until the first live frame is on screen.
   const still = $('herostill'); const reveal = () => { if (!hero.n) return requestAnimationFrame(reveal); still.classList.add('gone'); setTimeout(() => still.remove(), 400); last = Date.now(); };
-  const next = async () => { if (busy) return; busy = true; step = (step + 1) % tour.length; const n = tour[step]; $('print').classList.add('down'); setTimeout(() => $('print').classList.remove('down'), 240); try { $('home').style.setProperty('--field', `var(--${fields[n]})`); await hero.become({ name: n }); heroText(n); } catch { /* it stays as it was */ } busy = false; import('../thumbclay/stage.js').then((m) => m.loadParts(tour[(step + 1) % tour.length], '.')).catch(() => {}); };
-  let last = Date.now(); reveal(); hero.onpress = () => { last = Date.now(); $('herotip').classList.add('off'); next(); };
-  // Left alone, it changes by itself now and then.
-  if (!calm) setInterval(() => { if (Date.now() - last > 6000 && hero.seen && !document.hidden && !hero.held && !$('view-home').hidden) { last = Date.now(); next(); } }, 1000);
   stage = new Stage($('clay'), { files: '.', still: calm }); stage.controls(); window.thumbclay = stage; shown.light = null; paint();
   $('clay').addEventListener('pointerdown', () => $('tip').classList.add('off'), { once: true });
-  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); small('democlay', 'donut', ['donut', 'pizza', 'coffee', 'cupcake']); } }, { rootMargin: '300px' }); io.observe($('demo3d')); route(false);
-} catch (e) { console.warn(e); $('tip').textContent = 'The live 3D view needs WebGL 2, which this browser does not offer.'; $('lump').innerHTML = el('robot', 'motion="idle" press size="380" style="position:absolute;left:50%;top:50%;translate:-50% -50%"'); $('hint').hidden = true; ['png', 'glb'].forEach((i) => { $(i).disabled = true; }); }
+  route(false);
+} catch (e) { console.warn(e); $('tip').textContent = 'The live 3D view needs WebGL 2, which this browser does not offer.'; ['png', 'glb'].forEach((i) => { $(i).disabled = true; }); }
