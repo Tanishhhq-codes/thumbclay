@@ -1,9 +1,9 @@
 // The docs page. Examples are live: they use the same package files that npm installs.
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), box = (c) => `<div class="box"><pre class="code"><code>${esc(c)}</code></pre><button>Copy</button></div>`;
 const show = (list) => `<div class="show">${list.map(([h, l]) => `<figure>${h}<figcaption>${l}</figcaption></figure>`).join('')}</div>`, table = (head, rows) => `<div class="scroll"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-const parts = [['docs', 'Start'], ['docs-pictures', 'Pictures'], ['docs-avatars', 'Avatars'], ['docs-scenes', 'Scenes'], ['docs-links', 'Image links'], ['docs-motion', 'Motion'], ['docs-live', 'Live 3D'], ['docs-element', 'Any framework'], ['docs-files', 'Your own files'], ['docs-next', 'Next.js'], ['docs-objects', 'All objects']];
+const parts = [['docs', 'Start'], ['docs-mascots', 'Mascots'], ['docs-pictures', 'Pictures'], ['docs-avatars', 'Avatars'], ['docs-scenes', 'Scenes'], ['docs-links', 'Image links'], ['docs-motion', 'Motion'], ['docs-live', 'Live 3D'], ['docs-element', 'Any framework'], ['docs-files', 'Your own files'], ['docs-next', 'Next.js'], ['docs-objects', 'All objects']];
 export const docs = (all, el) => `<aside aria-label="On this page">${parts.map(([id, l]) => `<a href="#${id}">${l}</a>`).join('')}</aside><div>
-<h1>Docs</h1><p class="lead">Two kinds of clay. Pictures are light and work anywhere. Live 3D bends, turns and takes any colour.</p>
+<h1>Docs</h1><p class="lead">Mascots are made from a name. Pictures are light and work anywhere. Live 3D bends, turns and takes any colour.</p>
 <section id="docs-start-here"><h2>Install</h2>${box('npm i thumbclay')}<p>Then use an object by name. Bring in the stylesheet once if you want motion.</p>
 ${box(`import { Robot } from "thumbclay";
 import "thumbclay/styles.css";
@@ -11,6 +11,31 @@ import "thumbclay/styles.css";
 export function Welcome() {
   return <Robot size={96} motion="idle" press label="Our robot" />;
 }`)}<div class="show">${el('robot', 'size="96" motion="idle" press label="Our robot"')}</div></section>
+<section id="docs-mascots"><h2>Mascots</h2><p>Give <code>ClayMascot</code> your app's name and it makes a character. The same name always makes the same one. It is live 3D, so it needs three.</p>${box('npm i thumbclay three')}${box(`import { ClayMascot } from "thumbclay/3d";
+
+<ClayMascot name="Foghorn" mood="thinking" size={320} />`)}
+${table(['Prop', 'Default', 'What it does'], [['<code>name</code>', 'required', 'What the character is made from. Capitals and outer spaces do not matter.'], ['<code>variant</code>', '0', 'Another character for the same name: 1, 2, 3 and so on.'], ['<code>mood</code>', 'none', 'listening, thinking, talking, loading, success, error or sleeping.'], ['<code>audio</code>', 'none', 'An audio element or a MediaStream. The mouth follows it while the mood is talking.'], ['<code>colors</code>', 'from the name', 'Your own colours, such as { body: "#e07f62", accent: "#f0b84e" }.'], ['<code>follow</code>', 'false', 'Look towards the pointer.']])}<p>It also takes the options of <a href="#docs-live">live 3D</a>: finish, light, sound, stopMotion and stageRef.</p>
+<h3>With an AI chat</h3>${box(`import { useChat } from "@ai-sdk/react";
+
+const MOOD = {
+  submitted: "thinking",
+  streaming: "talking",
+  error: "error",
+};
+
+const { status } = useChat();
+<ClayMascot name="Foghorn" mood={MOOD[status]} size={160} />`)}
+<h3>With a voice</h3>${box(`const [voice, setVoice] = useState(null);
+
+<audio ref={setVoice} src="/hello.mp3" crossOrigin="anonymous" controls />
+<ClayMascot name="Foghorn" mood="talking" audio={voice} size={320} />`)}<p>Browsers start sound only after a click or a key press, so play the audio from one.</p>
+<h3>Without React</h3>${box(`import { Stage } from "thumbclay/stage";
+import { mascot } from "thumbclay/mascot";
+
+const stage = new Stage(document.querySelector("canvas"), { motion: "idle" });
+await stage.set(mascot("Foghorn"));
+stage.mood = "listening";
+stage.wake();`)}<p>Each live mascot uses one WebGL context, and browsers allow about 16 on a page. For lists, save a PNG with <code>stage.png()</code> once and show that.</p></section>
 <section id="docs-pictures"><h2>Pictures</h2><p>Each named object holds its own picture, so your bundle grows only by what you import. They render on the server and send no JavaScript of their own.</p>
 ${table(['Prop', 'Default', 'What it does'], [['<code>size</code>', '96', 'Width and height in pixels. The pictures stay sharp to about 160.'], ['<code>palette</code>', '"press"', 'One of six colour sets.'], ['<code>mood</code>', 'none', 'loading, success, error or sleeping.'], ['<code>stopMotion</code>', 'false', 'Move like claymation.'], ['<code>motion</code>', 'none', 'A small movement. "idle" picks the one that suits the object.'], ['<code>play</code>', '"always"', '"hover" moves only under the pointer.'], ['<code>press</code>', 'false', 'Squashes when pressed.'], ['<code>shadow</code>', 'false', 'A soft shadow on the ground.'], ['<code>label</code>', 'none', 'Text for screen readers. Leave it out for decoration.'], ['<code>files</code>', 'jsDelivr', 'Where other palettes load from.']])}
 <h3>Palettes</h3>${box('<Mushroom palette="toybox" />')}${show(['press', 'garden'].map((p) => [el('mushroom', `size="92" palette="${p}"`), p]))}<p>The set is press, pastel, toybox, seaside, garden and porcelain. Try them all in the <a href="#library">library</a>. Named objects carry the press colours, and the other five load as image files.</p>

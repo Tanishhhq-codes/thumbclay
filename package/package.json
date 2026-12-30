@@ -1,10 +1,13 @@
 {
   "name": "thumbclay",
-  "version": "0.4.0",
-  "description": "39 clay-style 3D objects for React and the web. Small animated pictures, or live clay you can press.",
+  "version": "0.5.0",
+  "description": "Type your app's name and get its own clay mascot. It listens, thinks, talks and sleeps. Plus 39 clay 3D objects for React and the web.",
   "keywords": [
     "3d",
     "clay",
+    "mascot",
+    "avatar",
+    "ai-agent",
     "icons",
     "illustrations",
     "react",
@@ -45,6 +48,10 @@
     "./stage": {
       "types": "./dist/stage.d.ts",
       "default": "./dist/stage.js"
+    },
+    "./mascot": {
+      "types": "./dist/mascot.d.ts",
+      "default": "./dist/mascot.js"
     },
     "./element": {
       "types": "./dist/element.d.ts",

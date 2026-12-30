@@ -1,4 +1,4 @@
-// The page: heap, moods, parts, library, playground, scenes, docs.
+// Three views: the mascot maker, the objects (library, playground, scenes) and the docs.
 import { finishes, lights, palettes } from '../thumbclay/catalog.js';
 import { objects } from '../thumbclay/data.js';
 import { avatarFor } from '../thumbclay/avatar.js';
@@ -40,7 +40,7 @@ let look = decode(location.hash.slice(1)) ?? start, past = [], future = [], tag 
 function change(patch, join = '') {
   const now = Date.now(); if (!(join && join === tag && now - tagAt < 900)) past = [...past.slice(-60), look]; tag = join; tagAt = now; future = []; look = { ...look, ...patch }; paint(); save();
 }
-let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { if ($('view-docs').hidden) history.replaceState(null, '', '#' + encode(look)); } catch { /* the frame does not allow it */ } }, 500); };
+let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { if (!$('view-objects').hidden) history.replaceState(null, '', '#' + encode(look)); } catch { /* the frame does not allow it */ } }, 500); };
 
 let shown = {};
 function paint() {
@@ -132,11 +132,14 @@ const face = () => { const a = avatarFor($('who').value), pic_ = $('facepic'); o
 $('who').addEventListener('input', face); face();
 const links = [...document.querySelectorAll('.docs aside a')], here = () => { if ($('view-docs').hidden) return; let id = 'docs'; for (const s of document.querySelectorAll('.docs section')) if (s.getBoundingClientRect().top < 160) id = s.id; links.forEach((a) => a.classList.toggle('here', a.hash === '#' + id)); };
 let docStage = null;
-function route(first) {
-  const h = location.hash.slice(1), inDocs = h === 'docs' || h.startsWith('docs-'), was = $('view-docs').hidden; $('view-docs').hidden = !inDocs; $('view-home').hidden = inDocs; if (inDocs && held) { held = null; tray(); }
-  if (inDocs) { if (was || h === 'docs') scrollTo({ top: 0, behavior: 'instant' }); if (h !== 'docs') $(h)?.scrollIntoView({ behavior: 'instant' }); here(); if (!docStage && Stage) docStage = small('docclay', 'cactus', ['cactus', 'donut', 'camera', 'moon']); return; }
-  if (h.startsWith('scene=')) { if (scene.load(h.slice(6))) visit('scenes'); return; }
-  const d = decode(h); if (d) { look = d; paint(); visit('playground'); } else if (h && (!was || first)) $(h)?.scrollIntoView({ behavior: 'instant' });
+const objectParts = ['library', 'playground', 'scenes'];
+function route() {
+  const h = location.hash.slice(1), inDocs = h === 'docs' || h.startsWith('docs-'), d = inDocs ? null : decode(h), inObjects = !inDocs && (!!d || h.startsWith('scene=') || objectParts.includes(h)), seen = inDocs ? 'docs' : inObjects ? 'objects' : 'home', moved = $(`view-${seen}`).hidden;
+  for (const v of ['home', 'objects', 'docs']) $(`view-${v}`).hidden = v !== seen; if (!inObjects && held) { held = null; tray(); }
+  if (moved && !h.startsWith('docs-')) scrollTo({ top: 0, behavior: 'instant' });
+  if (inDocs) { if (h === 'docs') scrollTo({ top: 0, behavior: 'instant' }); else $(h)?.scrollIntoView({ behavior: 'instant' }); here(); if (!docStage && Stage) docStage = small('docclay', 'cactus', ['cactus', 'donut', 'camera', 'moon']); return; }
+  if (h.startsWith('scene=')) { if (scene.load(h.slice(6))) $('scenes').scrollIntoView({ behavior: 'instant' }); return; }
+  if (d) { look = d; paint(); $('playground').scrollIntoView({ behavior: 'instant' }); } else if (h && h !== 'library') $(h)?.scrollIntoView({ behavior: 'instant' });
 }
 addEventListener('hashchange', () => route());
 const topbar = document.querySelector('.top'); let was = 0;
@@ -146,12 +149,12 @@ addEventListener('scroll', bar, { passive: true }); bar();
 // ---------- the big lump of clay
 let Stage = null;
 function small(id, name, next) { const s = new Stage($(id), { files: '.', zoom: 1.12, still: calm, motion: 'idle' }); let i = 0; s.controls(); s.set({ name }); s.onpress = () => { i = (i + 1) % next.length; s.become({ name: next[i] }); }; return s; }
-paint(); route(true);
+paint(); route();
 const loadStage = async () => (await import('../thumbclay/stage.js')).Stage;
-home({ copy, objects, loadStage }).catch((e) => console.warn(e));
+home({ copy, say, give, loadStage }).catch((e) => console.warn(e));
 try {
   ({ Stage } = await import('../thumbclay/stage.js'));
   stage = new Stage($('clay'), { files: '.', still: calm }); stage.controls(); window.thumbclay = stage; shown.light = null; paint();
   $('clay').addEventListener('pointerdown', () => $('tip').classList.add('off'), { once: true });
-  route(false);
+  route();
 } catch (e) { console.warn(e); $('tip').textContent = 'The live 3D view needs WebGL 2, which this browser does not offer.'; ['png', 'glb'].forEach((i) => { $(i).disabled = true; }); }

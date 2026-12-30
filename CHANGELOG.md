@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- `ClayMascot`: type a name, get its own clay character. The same name always gives the same one, and `variant` gives another.
+- New moods for live 3D: `listening`, `thinking` and `talking`.
+- `audio` moves a mascot's mouth with an audio element or a `MediaStream`.
+- `thumbclay/mascot` for use without React, and `addObject` in `thumbclay/stage` for your own shapes.
+- The website opens with a mascot maker. The objects moved to their own page.
+
 ## 0.4.0
 
 - `ClayBuddy`, `ClayPeek`, `ClayLump`, `useClayStatus` and `useClayTime`.

@@ -2,7 +2,11 @@
 
 [![npm version](https://img.shields.io/npm/v/thumbclay)](https://www.npmjs.com/package/thumbclay) [![npm downloads](https://img.shields.io/npm/dw/thumbclay)](https://www.npmjs.com/package/thumbclay) [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE) [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](./package/package.json)
 
-39 clay-style 3D objects for React and the web. Drop one in as a small moving picture, or as live clay that dents when people press it.
+Type your app's name and get its own clay mascot. It listens, thinks, talks and sleeps along with your app. Plus 39 clay 3D objects, as small moving pictures or live clay that dents when people press it.
+
+<p align="center">
+  <a href="https://thumbclay.vercel.app"><img src="site/img/og.png" alt="Three clay mascots: type your app's name, get its clay mascot" width="800"></a>
+</p>
 
 <p align="center">
   <a href="https://thumbclay.vercel.app"><img src=".github/demo.webp" alt="A thumb presses clay and it turns into one object after another" width="800"></a>
@@ -30,6 +34,22 @@
 [![The Thumbclay home page with a clay robot](.github/hero.png)](https://thumbclay.vercel.app)
 
 ---
+
+## Mascots
+
+Give it your app's name and it makes a clay character. The same name always makes the same one. Try yours at [thumbclay.vercel.app](https://thumbclay.vercel.app).
+
+```bash
+npm i thumbclay three
+```
+
+```jsx
+import { ClayMascot } from "thumbclay/3d";
+
+<ClayMascot name="Foghorn" mood="thinking" size={320} />
+```
+
+`mood` is `listening`, `thinking`, `talking`, `loading`, `success`, `error` or `sleeping`. `variant={1}` gives another character for the same name. Pass an audio element or a `MediaStream` as `audio` and the mouth moves with it.
 
 ## Why Thumbclay
 

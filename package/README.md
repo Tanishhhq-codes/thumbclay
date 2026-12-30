@@ -1,6 +1,26 @@
 # thumbclay
 
-39 clay-style 3D objects for React and the web. Use them as small animated pictures, or as live clay that dents when people press it.
+A clay mascot made from your app's name, and 39 clay 3D objects, for React and the web.
+
+## Mascots
+
+Give it your app's name and it makes a clay character. The same name always makes the same one. Try yours at [thumbclay.vercel.app](https://thumbclay.vercel.app).
+
+```bash
+npm i thumbclay three
+```
+
+```jsx
+import { ClayMascot } from "thumbclay/3d";
+
+<ClayMascot name="Foghorn" mood="thinking" size={320} />
+```
+
+`mood` is `listening`, `thinking`, `talking`, `loading`, `success`, `error` or `sleeping`. `variant={1}` gives another character for the same name. Pass an audio element or a `MediaStream` as `audio` and the mouth moves with it.
+
+## Objects
+
+Use them as small animated pictures, or as live clay that dents when people press it.
 
 ```bash
 npm i thumbclay

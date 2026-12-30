@@ -6,9 +6,19 @@ export function llms(site, { objects, palettes, finishes }) {
   const ids = (list) => list.map((x) => x.id).join(', ');
   fs.writeFileSync(path.join(site, 'llms.txt'), `# Thumbclay
 
-> ${objects.length} clay-style 3D objects for React and the web. Small animated pictures, or live 3D that dents when pressed. MIT.
+> Clay mascots made from a name, and ${objects.length} clay-style 3D objects, for React and the web. MIT.
 
 Install: \`npm install thumbclay\` (React 18 or newer for the components; add \`three\` only for live 3D).
+
+## Mascots (client only, needs three)
+
+\`\`\`jsx
+import { ClayMascot } from "thumbclay/3d";
+
+<ClayMascot name="Foghorn" mood="thinking" size={320} />
+\`\`\`
+
+The same name always gives the same character; variant={1} gives another. Moods: listening, thinking, talking, loading, success, error, sleeping. audio takes an audio element or MediaStream and moves the mouth. Without React: \`stage.set(mascot("Foghorn"))\` with Stage from "thumbclay/stage" and mascot from "thumbclay/mascot".
 
 ## Pictures (works in server components)
 

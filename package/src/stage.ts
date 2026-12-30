@@ -4,10 +4,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { filesUrl } from './base.js';
 import { objects } from './data.js';
 import { by, lights, palettes, type LightSetup } from './looks.js';
-import type { Finish, Light, Mood, Motion, ObjectInfo, Palette } from './types.js';
+import type { Finish, Light, LiveMood, Motion, ObjectInfo, Palette } from './types.js';
 
 export interface Look { name: string; palette?: Palette; finish?: Finish; colors?: Record<string, string> }
-export interface StageOptions { yaw?: number; pitch?: number; zoom?: number; files?: string; follow?: boolean; motion?: Motion | 'none'; mood?: Mood; still?: boolean; stopMotion?: boolean; sound?: boolean }
+export interface StageOptions { yaw?: number; pitch?: number; zoom?: number; files?: string; follow?: boolean; motion?: Motion | 'none'; mood?: LiveMood; still?: boolean; stopMotion?: boolean; sound?: boolean }
 export interface PNGOptions { size?: number; background?: string; samples?: number; shadow?: boolean; square?: boolean; crop?: boolean }
 const made = new Map<string, ObjectInfo>();
 const info = (name?: string) => (made.get(name ?? '') ?? objects.find((o) => o.name === name)) as ObjectInfo | undefined;
@@ -115,6 +115,9 @@ export function loadParts(name: string, files = filesUrl): Promise<Record<string
 }
 export const partColor = (look: Look, part: string, n: number) => look.colors?.[part] ?? by(palettes, look.palette).colors[n];
 
+/** Forget something added with addObject and free its memory. */
+export function dropObject(name: string, files = filesUrl) { const id = `${files}/objects/${name}.glb`; void cache.get(id)?.then((p) => Object.values(p).forEach((g) => g.dispose())); cache.delete(id); made.delete(name); }
+
 const rad = THREE.MathUtils.degToRad;
 // Claymation runs at about twelve pictures a second.
 const stepped = (t: number, on?: boolean) => (on ? Math.floor(t * 12) / 12 : t);
@@ -130,7 +133,7 @@ function squish() {
 }
 type Spring = { x: number; v: number; to: number };
 export class Stage {
-  yaw: number; pitch: number; toYaw: number; toPitch: number; zoom: number; still: boolean; motion: Motion | 'none'; files: string; name?: string; onpress?: () => void; mood?: Mood; stopMotion?: boolean; sound?: boolean; voice?: number;
+  yaw: number; pitch: number; toYaw: number; toPitch: number; zoom: number; still: boolean; motion: Motion | 'none'; files: string; name?: string; onpress?: () => void; mood?: LiveMood; stopMotion?: boolean; sound?: boolean; voice?: number;
   readonly canvas: HTMLCanvasElement;
   /** @internal */ [key: string]: any;
   constructor(canvas: HTMLCanvasElement, o: StageOptions = {}) {
@@ -236,7 +239,7 @@ export class Stage {
     const part = (n: string) => this.parts.find((m) => m.name === n), about = (m: any, x: number, yy: number, z: number, k: number) => { m.scale.setScalar(k); m.position.set(x * (1 - k), yy * (1 - k), z * (1 - k)); };
     // Characters: a talking mouth opens with the voice, and thinking eyes look up.
     const talk = part('talk'), mouth = part('mouth'), eyes = part('eyes'), pupils = part('pupils');
-    if (talk && mouth) { const open = this.mood === 'talking'; talk.visible = open; mouth.visible = !open; if (open) { const g = talk.geometry; g.boundingBox ?? g.computeBoundingBox(); const q = g.boundingBox, cy = (q.min.y + q.max.y) / 2, k = .25 + this.speech * .95; talk.scale.set(1.1 - k * .15, k, 1); talk.position.y = cy * (1 - k); }
+    if (talk && mouth) { const open = this.mood === 'talking' && this.speech > .06; talk.visible = open; mouth.visible = !open; if (open) { const g = talk.geometry; g.boundingBox ?? g.computeBoundingBox(); const q = g.boundingBox, cy = (q.min.y + q.max.y) / 2, k = .25 + this.speech * .95; talk.scale.set(1.1 - k * .15, k, 1); talk.position.y = cy * (1 - k); }
       const sad = this.mood === 'error', mg = mouth.geometry; mg.boundingBox ?? mg.computeBoundingBox(); const mc = mg.boundingBox.min.y + mg.boundingBox.max.y; mouth.rotation.z = sad ? Math.PI : 0; mouth.position.y = sad ? mc : 0;
       const tooth = part('tooth'); if (tooth) tooth.visible = !sad && !open; if (pupils) pupils.visible = this.touch.uBlink.value < .75;
       const up = this.mood === 'thinking' ? 1 : 0; this.look = (this.look ?? 0) + (up - (this.look ?? 0)) * Math.min(1, dt * 8); for (const e of [eyes, pupils]) if (e) e.position.set(.03 * this.look, .045 * this.look, 0); }

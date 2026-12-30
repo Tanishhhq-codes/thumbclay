@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Thumbclay</title>
-<meta name="description" content="39 clay objects for React and the web. Small animated pictures, or live 3D clay you can press.">
+<title>Thumbclay: a clay mascot for your app</title>
+<meta name="description" content="Type your app’s name and get its own clay mascot. It listens, thinks, talks and sleeps. Free for React and the web.">
 <link rel="canonical" href="https://thumbclay.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thumbclay.vercel.app/">
-<meta property="og:title" content="Thumbclay: 39 clay objects you can press">
-<meta property="og:description" content="Small animated pictures, or live 3D clay, for React and the web.">
+<meta property="og:title" content="Type your app’s name. Get its clay mascot.">
+<meta property="og:description" content="It listens, thinks, talks and sleeps along with your app. Free for React and the web.">
 <meta property="og:image" content="https://thumbclay.vercel.app/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Thumbclay home page with a clay robot">
+<meta property="og:image:alt" content="Three clay mascots under the words: type your app’s name, get its clay mascot">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2c9 0 14 5 14 13s-5 15-14 15S2 24 2 16 7 2 16 2Z' fill='%23df7a5c'/%3E%3Cg fill='none' stroke='%23fff4e6' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M9 19c0-10 14-10 14 0M12.500 22c0-10 7-10 7 0'/%3E%3C/g%3E%3C/svg%3E">
@@ -24,44 +24,58 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="modulepreload" href="thumbclay/stage.js">
+<link rel="modulepreload" href="thumbclay/mascot.js">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-<a class="skip" href="#library">Skip to the library</a>
+<a class="skip" href="#home">Skip to the mascot maker</a>
 <header class="top">
   <a class="mark" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c9 0 14 5 14 13s-5 15-14 15S2 24 2 16 7 2 16 2Z"/><g><path d="M7.500 20c-1-13 18-13 17 0M11 22c-.6-11 10.600-11 10 0M14.500 24c-.3-9 3.300-9 3 0"/></g></svg>Thumbclay</a>
-  <nav aria-label="Main"><a href="#library">Library</a><a href="#playground">Playground</a><a href="#scenes">Scenes</a><a href="#docs">Docs</a><a href="https://github.com/Tanishhhq-codes/thumbclay">GitHub</a>
+  <nav aria-label="Main"><a href="#library">Objects</a><a href="#playground">Playground</a><a href="#scenes">Scenes</a><a href="#docs">Docs</a><a href="https://github.com/Tanishhhq-codes/thumbclay">GitHub</a>
     <button id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24"><path class="moon" d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10Z"/><path class="sun" d="M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9ZM12 2v1.500M12 20.500V22M2 12h1.500M20.500 12H22M5 5l1 1M18 18l1 1M19 5l-1 1M6 18l-1 1"/></svg></button></nav>
 </header>
 
 <div id="view-home">
-<section class="heap clear-top" id="home">
-  <div class="open">
-    <h1>Put some clay in&nbsp;your&nbsp;app</h1>
-    <p>39 squishy objects for React and the web. Throw them around, or tap one to make it big.</p>
-    <div class="do"><button class="btn" id="install"><code>npm i thumbclay</code></button><code id="bigcode">&lt;Robot /&gt;</code></div>
+<section class="make" id="home">
+  <form id="form" autocomplete="off"><h1><label for="appname">Type your app’s name. Get its clay mascot.</label></h1><input id="appname" maxlength="18" spellcheck="false" autocapitalize="words" placeholder="Your app" enterkeyhint="done" value="Pebble"></form>
+  <div class="actor"><img id="herostill" src="img/hero.webp" alt="" fetchpriority="high"><canvas id="heroclay" tabindex="0" role="img" aria-label="Your clay mascot. Press it to dent it, drag to turn it."></canvas></div>
+  <div class="foot">
+    <div class="keep"><button id="m-card">Save picture</button><button id="m-post">Post on X</button><button id="m-link">Copy link</button><button id="m-glb">3D file</button></div>
+    <button class="btn" id="again">Reshape it</button>
   </div>
-  <div class="big" id="big"><img id="herostill" src="img/hero.webp" alt="" fetchpriority="high"><canvas id="heroclay" tabindex="0" role="img" aria-label="A big clay robot. Press it to dent it, drag to turn it."></canvas></div>
-  <div class="pile" id="pile" aria-hidden="true"></div>
 </section>
 
-<section class="react" id="moods-home">
-  <h2><span>Your app is</span> <span id="moodword">loading.</span></h2>
-  <ul class="crowd" id="crowd" aria-hidden="true"><li style="--i:0"><thumb-clay files="." name="robot" mood="loading"></thumb-clay></li><li style="--i:1"><thumb-clay files="." name="mushroom" mood="loading"></thumb-clay></li><li style="--i:2"><thumb-clay files="." name="computer" mood="loading"></thumb-clay></li><li style="--i:3"><thumb-clay files="." name="flower" mood="loading"></thumb-clay></li><li style="--i:4"><thumb-clay files="." name="rocket" mood="loading"></thumb-clay></li><li style="--i:5"><thumb-clay files="." name="cactus" mood="loading"></thumb-clay></li></ul>
-  <div class="moods" id="moods" role="group" aria-label="Mood"><button data-mood="loading" aria-pressed="true">Loading</button><button data-mood="success" aria-pressed="false">Success</button><button data-mood="error" aria-pressed="false">Error</button><button data-mood="sleeping" aria-pressed="false">Sleeping</button><code id="moodcode">&lt;Robot mood="loading" /&gt;</code></div>
+<section class="wall" id="wall">
+  <h2>53,760 characters. No AI, no waiting.</h2>
+  <p>The same name always makes the same one, so you never have to store it.</p>
+  <ul id="names"><li style="--i:0"><button data-name="Biscuit"><img src="img/mascots/biscuit.webp" alt="" width="360" height="360" loading="lazy">Biscuit</button></li><li style="--i:1"><button data-name="Comet"><img src="img/mascots/comet.webp" alt="" width="360" height="360" loading="lazy">Comet</button></li><li style="--i:2"><button data-name="Clover"><img src="img/mascots/clover.webp" alt="" width="360" height="360" loading="lazy">Clover</button></li><li style="--i:3"><button data-name="Otto"><img src="img/mascots/otto.webp" alt="" width="360" height="360" loading="lazy">Otto</button></li><li style="--i:4"><button data-name="Waffle"><img src="img/mascots/waffle.webp" alt="" width="360" height="360" loading="lazy">Waffle</button></li><li style="--i:5"><button data-name="Tofu"><img src="img/mascots/tofu.webp" alt="" width="360" height="360" loading="lazy">Tofu</button></li><li style="--i:6"><button data-name="Juniper"><img src="img/mascots/juniper.webp" alt="" width="360" height="360" loading="lazy">Juniper</button></li><li style="--i:7"><button data-name="Pickle"><img src="img/mascots/pickle.webp" alt="" width="360" height="360" loading="lazy">Pickle</button></li><li style="--i:8"><button data-name="Nimbus"><img src="img/mascots/nimbus.webp" alt="" width="360" height="360" loading="lazy">Nimbus</button></li><li style="--i:9"><button data-name="Marble"><img src="img/mascots/marble.webp" alt="" width="360" height="360" loading="lazy">Marble</button></li><li style="--i:10"><button data-name="Moss"><img src="img/mascots/moss.webp" alt="" width="360" height="360" loading="lazy">Moss</button></li><li style="--i:11"><button data-name="Domino"><img src="img/mascots/domino.webp" alt="" width="360" height="360" loading="lazy">Domino</button></li></ul>
 </section>
 
-<section class="kit">
-  <h2>The dull bits, already made</h2>
-  <ul>
-    <li><h3>Waiting</h3><div class="tell"><p>A loader made from any three objects.</p><code>&lt;ClayLoader variant="hop" /&gt;</code></div><div class="live"><span class="tcl tcl-hop"><img src="img/press/robot.webp" alt="" style="--i:0"><img src="img/press/rocket.webp" alt="" style="--i:1"><img src="img/press/donut.webp" alt="" style="--i:2"></span></div></li>
-    <li><h3>Sending</h3><div class="tell"><p>Change the name and one object squashes into the next.</p><code>&lt;ClayLump name={sent ? "star" : "envelope"} /&gt;</code></div><div class="live"><span class="tc-lump" id="lump" style="display:inline-block;position:relative;--tc-lump:#b9a3dc"><span class="tc"><img src="img/press/envelope.webp" alt=""></span><i></i></span><button class="btn" id="send">Send</button></div></li>
-    <li><h3>Finding nothing</h3><div class="tell"><p>Empty, offline, error and missing pages, with words you can change.</p><code>&lt;ClayState kind="not-found" /&gt;</code></div><div class="live"><thumb-clay files="." name="magnifier" size="140" motion="idle"></thumb-clay><p>We looked everywhere.</p></div></li>
-    <li><h3>Hanging around</h3><div class="tell"><p>A small friend that dozes off when nobody is there.</p><code>&lt;ClayBuddy name="mushroom" /&gt;</code></div><div class="live"><thumb-clay files="." id="budpic" name="mushroom" size="140"></thumb-clay><p id="budsays"></p></div></li>
-  </ul>
+<section class="live" id="live">
+  <div class="words">
+    <h2>It knows what your app is doing</h2>
+    <ol id="talk" aria-hidden="true"><li data-at="listening">Where did my invoice go?</li><li data-at="thinking">Looking through your files</li><li data-at="talking">Found it. It was hiding in Drafts.</li><li data-at="success">Sent to Priya.</li></ol>
+    <div class="moods" id="moods" role="group" aria-label="What it is doing"><button data-mood="listening" aria-pressed="true">Listening</button><button data-mood="thinking" aria-pressed="false">Thinking</button><button data-mood="talking" aria-pressed="false">Talking</button><button data-mood="success" aria-pressed="false">Done</button><button data-mood="error" aria-pressed="false">Failed</button><button data-mood="sleeping" aria-pressed="false">Asleep</button></div>
+  </div>
+  <div class="actor"><canvas id="liveclay" tabindex="0" role="img" aria-label="The mascot acting out what an app is doing"></canvas></div>
 </section>
 
+<section class="use" id="use">
+  <h2>Two lines to add it</h2>
+  <div><pre><code>npm i thumbclay three</code></pre><button class="plain" id="install">Copy</button></div>
+  <div><pre><code id="usecode"></code></pre><button class="plain" id="usecopy">Copy</button></div>
+  <p>Give it <code>audio</code> and the mouth moves with the voice. <a href="#docs-mascots">Read the docs</a></p>
+</section>
+
+<section class="props">
+  <div class="head"><h2>Plus 39 things for it to live with</h2><a class="plain" href="#library">Open the objects</a></div>
+  <div class="strip" aria-hidden="true"><img src="img/press/donut.webp" alt="" width="320" height="320" loading="lazy"><img src="img/press/rocket.webp" alt="" width="320" height="320" loading="lazy"><img src="img/press/cactus.webp" alt="" width="320" height="320" loading="lazy"><img src="img/press/camera.webp" alt="" width="320" height="320" loading="lazy"><img src="img/press/coffee.webp" alt="" width="320" height="320" loading="lazy"><img src="img/press/rainbow.webp" alt="" width="320" height="320" loading="lazy"><img src="img/press/gamepad.webp" alt="" width="320" height="320" loading="lazy"><img src="img/press/envelope.webp" alt="" width="320" height="320" loading="lazy"></div>
+</section>
+
+</div>
+
+<div id="view-objects" hidden>
 <section class="library" id="library">
   <div class="head"><h2>Pick something up</h2>
     <div class="tune"><div class="chips" id="shelfpalettes" role="group" aria-label="Palette"></div>
@@ -116,9 +130,8 @@
 <main id="view-docs" class="docs" hidden></main>
 
 <footer>
-  <div class="land"><div class="pile" id="landing" aria-hidden="true"></div><span class="word" id="word" aria-hidden="true">thumbclay</span>
-    <div class="do"><button class="btn" id="install2"><code>npm i thumbclay</code></button><a class="plain" href="#docs">Read the docs</a></div></div>
-  <div class="base"><span>Thumbclay</span><nav aria-label="Footer"><a href="#library">Library</a><a href="#playground">Playground</a><a href="#scenes">Scenes</a><a href="#docs">Docs</a><a href="https://github.com/Tanishhhq-codes/thumbclay">GitHub</a></nav></div>
+  <div class="land"><div class="stand" aria-hidden="true"><img src="img/mascots/waffle.webp" alt="" width="360" height="360" loading="lazy"><img src="img/mascots/comet.webp" alt="" width="360" height="360" loading="lazy"><img src="img/mascots/otto.webp" alt="" width="360" height="360" loading="lazy"><img src="img/mascots/clover.webp" alt="" width="360" height="360" loading="lazy"><img src="img/mascots/tofu.webp" alt="" width="360" height="360" loading="lazy"><img src="img/mascots/nimbus.webp" alt="" width="360" height="360" loading="lazy"></div><span class="word" aria-hidden="true">thumbclay</span></div>
+  <div class="base"><span>Thumbclay</span><nav aria-label="Footer"><a href="#library">Objects</a><a href="#playground">Playground</a><a href="#scenes">Scenes</a><a href="#docs">Docs</a><a href="https://github.com/Tanishhhq-codes/thumbclay">GitHub</a></nav></div>
 </footer>
 
 <div class="sheet" id="sheet" role="dialog" aria-label="Object" hidden>

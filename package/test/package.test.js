@@ -108,3 +108,29 @@ test('every object has its own page and link preview on the website', () => {
     assert.ok(has(`../site/img/og/${o.name}.jpg`), `${o.name}.jpg`);
   }
 });
+
+test('a mascot stays the same for the same name', async () => {
+  const { mascot, mascotCount, mascotTraits } = await import('../dist/mascot.js');
+  assert.deepEqual(mascotTraits('Foghorn'), mascotTraits('  foghorn '));
+  assert.notDeepEqual(mascotTraits('Foghorn'), mascotTraits('Foghorn', 1));
+  assert.ok(mascotCount > 50000);
+  const many = new Set(Array.from({ length: 1000 }, (_, i) => JSON.stringify(mascotTraits(`app-${i}`))));
+  assert.ok(many.size > 970, `only ${many.size} different mascots in 1000 names`);
+  const look = mascot('Foghorn'); assert.equal(look, mascot('foghorn')); assert.match(look.colors.body, /^#[0-9a-f]{6}$/);
+});
+
+test('every body and every top can be built, with a closed eye height for blinking', async () => {
+  const { mascot, mascotTraits } = await import('../dist/mascot.js'), { loadParts } = await import('../dist/stage.js'), left = new Set();
+  for (let i = 0; left.size < 17 && i < 400; i++) {
+    const t = mascotTraits(`n${i}`); if (left.has(`b-${t.body}`) && left.has(`t-${t.top}`)) continue; left.add(`b-${t.body}`); left.add(`t-${t.top}`);
+    const parts = await loadParts(mascot(`n${i}`).name);
+    for (const part of ['body', 'eyes', 'mouth', 'talk']) assert.ok(parts[part].index.count > 100, `${t.body} ${t.top} ${part}`);
+    assert.ok(parts.eyes.attributes.eye.getX(0) > .5); for (const g of Object.values(parts)) assert.ok(!g.attributes.position.array.some(Number.isNaN));
+  }
+  assert.equal(left.size, 17);
+});
+
+test('ClayMascot renders on the server without building anything', async () => {
+  const { ClayMascot } = await import('../dist/three.js');
+  const html = renderToStaticMarkup(h(ClayMascot, { name: 'Foghorn', size: 200, mood: 'thinking' })); assert.match(html, /aria-label="Foghorn mascot"/); assert.doesNotMatch(html, /variant|audio/);
+});

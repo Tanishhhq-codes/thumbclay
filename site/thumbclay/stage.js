@@ -130,6 +130,8 @@ export function loadParts(name, files = filesUrl) {
     return cache.get(id);
 }
 export const partColor = (look, part, n) => look.colors?.[part] ?? by(palettes, look.palette).colors[n];
+/** Forget something added with addObject and free its memory. */
+export function dropObject(name, files = filesUrl) { const id = `${files}/objects/${name}.glb`; void cache.get(id)?.then((p) => Object.values(p).forEach((g) => g.dispose())); cache.delete(id); made.delete(name); }
 const rad = THREE.MathUtils.degToRad;
 // Claymation runs at about twelve pictures a second.
 const stepped = (t, on) => (on ? Math.floor(t * 12) / 12 : t);
@@ -445,7 +447,7 @@ export class Stage {
         // Characters: a talking mouth opens with the voice, and thinking eyes look up.
         const talk = part('talk'), mouth = part('mouth'), eyes = part('eyes'), pupils = part('pupils');
         if (talk && mouth) {
-            const open = this.mood === 'talking';
+            const open = this.mood === 'talking' && this.speech > .06;
             talk.visible = open;
             mouth.visible = !open;
             if (open) {
