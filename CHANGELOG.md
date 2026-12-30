@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Mascots with `follow` move their pupils towards the pointer.
+- `stage.pan` shifts the view.
+
 ## 0.5.0
 
 - `ClayMascot`: type a name, get its own clay character. The same name always gives the same one, and `variant` gives another.

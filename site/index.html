@@ -29,7 +29,7 @@
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-<a class="skip" href="#home">Skip to the mascot maker</a>
+<a class="skip" href="#maker">Skip to the mascot maker</a>
 <header class="top">
   <a class="mark" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c9 0 14 5 14 13s-5 15-14 15S2 24 2 16 7 2 16 2Z"/><g><path d="M7.500 20c-1-13 18-13 17 0M11 22c-.6-11 10.600-11 10 0M14.500 24c-.3-9 3.300-9 3 0"/></g></svg>Thumbclay</a>
   <nav aria-label="Main"><a href="#library">Objects</a><a href="#playground">Playground</a><a href="#scenes">Scenes</a><a href="#docs">Docs</a><a href="https://github.com/Tanishhhq-codes/thumbclay">GitHub</a>
@@ -37,14 +37,23 @@
 </header>
 
 <div id="view-home">
-<section class="make" id="home">
-  <form id="form" autocomplete="off"><h1><label for="appname">Type your app’s name. Get its clay mascot.</label></h1><input id="appname" maxlength="18" spellcheck="false" autocapitalize="words" placeholder="Your app" enterkeyhint="done" value="Pebble"></form>
-  <div class="actor"><img id="herostill" src="img/hero.webp" alt="" fetchpriority="high"><canvas id="heroclay" tabindex="0" role="img" aria-label="Your clay mascot. Press it to dent it, drag to turn it."></canvas></div>
+<div class="opening" id="home">
+<div class="track"><div class="view"><canvas id="heroclay" tabindex="0" role="img" aria-label="Your clay mascot. Press it to dent it, drag to turn it."></canvas></div></div>
+<section class="facing">
+  <div>
+    <h1><span style="--i:0">Give</span> <span style="--i:1">your</span><br><span style="--i:2">app</span> <span style="--i:3">a face</span></h1>
+    <p>A clay mascot made from its name. It listens, thinks, talks and naps along with your app.</p>
+    <div class="do"><a class="btn" id="mine" href="#maker">Make mine</a><button class="plain" id="grab"><code>npm i thumbclay three</code></button></div>
+  </div>
+</section>
+<section class="make" id="maker">
+  <form id="form" autocomplete="off"><h2><label for="appname">Type your app’s name. Get its clay mascot.</label></h2><input id="appname" maxlength="18" spellcheck="false" autocapitalize="words" placeholder="Your app" enterkeyhint="done" value="Pebble"></form>
   <div class="foot">
     <div class="keep"><button id="m-card">Save picture</button><button id="m-post">Post on X</button><button id="m-link">Copy link</button><button id="m-glb">3D file</button></div>
     <button class="btn" id="again">Reshape it</button>
   </div>
 </section>
+</div>
 
 <section class="wall" id="wall">
   <h2>53,760 characters. No AI, no waiting.</h2>

@@ -172,7 +172,9 @@ export class Stage {
     mood;
     stopMotion;
     sound;
-    voice;
+    voice; /** Moves the view right and up, in object sizes. */
+    pan = { x: 0, y: 0 };
+    gaze = { x: 0, y: 0, tx: 0, ty: 0 };
     canvas;
     constructor(canvas, o = {}) {
         this.canvas = canvas;
@@ -256,7 +258,7 @@ export class Stage {
     get parts() { return this.body.children.filter((m) => m !== this.lump); }
     follow() {
         addEventListener('pointermove', (e) => { if (this.still || e.pointerType !== 'mouse' || !this.seen || this.held)
-            return; const b = this.canvas.getBoundingClientRect(); this.toYaw = this.baseYaw + THREE.MathUtils.clamp((e.clientX - b.left - b.width / 2) / innerWidth, -1, 1) * 46; this.toPitch = this.basePitch + THREE.MathUtils.clamp((e.clientY - b.top - b.height / 2) / innerHeight, -1, 1) * 16; this.wake(); }, { passive: true, signal: this.off.signal });
+            return; const b = this.canvas.getBoundingClientRect(); this.gaze.tx = THREE.MathUtils.clamp((e.clientX - b.left - b.width / 2) / innerWidth * 2, -1, 1); this.gaze.ty = THREE.MathUtils.clamp((b.top + b.height / 2 - e.clientY) / innerHeight * 2, -1, 1); this.toYaw = this.baseYaw + THREE.MathUtils.clamp((e.clientX - b.left - b.width / 2) / innerWidth, -1, 1) * 46; this.toPitch = this.basePitch + THREE.MathUtils.clamp((e.clientY - b.top - b.height / 2) / innerHeight, -1, 1) * 16; this.wake(); }, { passive: true, signal: this.off.signal });
     }
     resize() {
         const p = this.canvas.parentElement, w = p.clientWidth, h = p.clientHeight, d = Math.min(this.scale, Math.sqrt(1.3e6 / (w * h)));
@@ -472,6 +474,14 @@ export class Stage {
             for (const e of [eyes, pupils])
                 if (e)
                     e.position.set(.03 * this.look, .045 * this.look, 0);
+            // Pupils run ahead of the head when it follows the pointer.
+            const z = this.gaze, k = Math.min(1, dt * 14);
+            z.x += (z.tx - z.x) * k;
+            z.y += (z.ty - z.y) * k;
+            if (pupils) {
+                pupils.position.x += z.x * .034;
+                pupils.position.y += z.y * .03;
+            }
         }
         if (this.name === 'terminal') {
             const c = part('caret');
@@ -521,6 +531,10 @@ export class Stage {
         const p = rad(this.pitch), t = rad(this.yaw);
         this.cam.position.set(Math.sin(-t) * Math.cos(p) * d, y + Math.sin(p) * d, Math.cos(t) * Math.cos(p) * d);
         this.cam.lookAt(0, y, 0);
+        if (this.pan.x || this.pan.y) {
+            this.cam.translateX(this.pan.x);
+            this.cam.translateY(this.pan.y);
+        }
         this.cam.updateProjectionMatrix();
     }
     sample(i, w = this.w, h = this.h) {

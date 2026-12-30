@@ -62,7 +62,13 @@ export function mascotTraits(name: string, variant = 0): MascotTraits {
 // Surface nets: one point in every cell the surface passes through, joined into quads.
 function surface(f: Shape, box: Box, n: number, all: Shape = f, eye = 0) {
   const [x0, y0, z0, x1, y1, z1] = box, s = max(x1 - x0, y1 - y0, z1 - z0) / n, X = Math.ceil((x1 - x0) / s) + 1, Y = Math.ceil((y1 - y0) / s) + 1, Z = Math.ceil((z1 - z0) / s) + 1;
-  const v = new Float32Array(X * Y * Z), id = (i: number, j: number, k: number) => i + X * (j + Y * k); for (let k = 0; k < Z; k++) for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) v[id(i, j, k)] = f(x0 + i * s, y0 + j * s, z0 + k * s);
+  const v = new Float32Array(X * Y * Z), id = (i: number, j: number, k: number) => i + X * (j + Y * k); 
+  // Blocks far from the surface need only their sign, which one sample in the middle gives.
+  const B = 6, far = s * B * .866 * 1.7;
+  for (let c = 0; c < Z; c += B) for (let b = 0; b < Y; b += B) for (let a = 0; a < X; a += B) {
+    const mid = f(x0 + (a + B / 2) * s, y0 + (b + B / 2) * s, z0 + (c + B / 2) * s), skip = Math.abs(mid) > far, k1 = min(Z, c + B), j1 = min(Y, b + B), i1 = min(X, a + B);
+    for (let k = c; k < k1; k++) for (let j = b; j < j1; j++) for (let i = a; i < i1; i++) v[id(i, j, k)] = skip ? mid : f(x0 + i * s, y0 + j * s, z0 + k * s);
+  }
   const at = new Int32Array(X * Y * Z).fill(-1), P: number[] = [], I: number[] = [];
   for (let k = 0; k < Z - 1; k++) for (let j = 0; j < Y - 1; j++) for (let i = 0; i < X - 1; i++) {
     let mask = 0, c = 0, px = 0, py = 0, pz = 0; const g: number[] = []; for (let q = 0; q < 8; q++) { const d = v[id(i + (q & 1), j + ((q >> 1) & 1), k + (q >> 2))]; g.push(d); if (d < 0) mask |= 1 << q; }
@@ -95,19 +101,21 @@ function sculpt(name: string, variant: number) {
   // Where the front of the body is at a point of the face.
   const front = (x: number, y: number) => { let z = 1.2; for (let i = 0; i < 60; i++) { const d = body(x, y, z); if (d < .002) break; z -= d * .7; } return z; };
   const F = b.face, w = b.wide, pieces: Record<string, { f: Shape; box: Box; n: number; eye?: number }> = {}, put = (part: string, f: Shape, box: Box, n: number, eye?: number) => { pieces[part] = { f, box, n, eye }; };
-  const dab = (x: number, y: number, r: number, sx: number, sy: number, sz: number) => ball(x, y, front(x, y), r, sx, sy, sz), face = (a: number, c: number, y0: number, y1: number): Box => [a, y0, .1, c, y1, 1.1];
+  const dab = (x: number, y: number, r: number, sx: number, sy: number, sz: number) => ball(x, y, front(x, y), r, sx, sy, sz), face = (a: number, c: number, y0: number, y1: number, z: number): Box => [a, y0, z - .2, c, y1, z + .22];
   const one = t.eyes === 'one', ex = one ? 0 : w, ey = F + (one ? .06 : .03);
+  // Small pieces get small boxes, so their edges stay smooth in a close-up.
+  const ez = front(ex, ey), er = one ? .24 : ex + .18;
   const twin = (f: Shape) => (one ? f : pair(f));
-  if (t.eyes === 'dot' || t.eyes === 'tall') put('eyes', twin(dab(ex, ey, .075, 1, t.eyes === 'tall' ? 1.65 : 1.15, .5)), face(-.45, .45, ey - .2, ey + .2), 90, ey);
-  else { const r = one ? .2 : .135; put('eyes', twin(dab(ex, ey, r, 1, 1, .5)), face(-.5, .5, ey - .27, ey + .27), 80, ey); const z = front(ex, ey) + r * .5; put('pupils', twin(ball(ex - (one ? 0 : .02), ey - .005, z, r * .56, 1, 1.1, .4)), face(-.4, .4, ey - .2, ey + .2), 90, ey); }
+  if (t.eyes === 'dot' || t.eyes === 'tall') put('eyes', twin(dab(ex, ey, .075, 1, t.eyes === 'tall' ? 1.65 : 1.15, .5)), face(-er, er, ey - .16, ey + .16, ez), 120, ey);
+  else { const r = one ? .2 : .135; put('eyes', twin(dab(ex, ey, r, 1, 1, .5)), face(-er, er, ey - .24, ey + .24, ez), one ? 90 : 120, ey); const z = front(ex, ey) + r * .5; put('pupils', twin(ball(ex - (one ? 0 : .02), ey - .005, z, r * .56, 1, 1.1, .4)), face(-er, er, ey - .16, ey + .16, z), one ? 90 : 130, ey); }
   const my = ey - (one ? .32 : t.eyes === 'wide' ? .23 : t.eyes === 'tall' ? .22 : .19), mz = front(0, my);
   const arc = (r: number, a: number, k: number) => { const pts: P3[] = []; for (let i = 0; i <= 6; i++) { const u = -a + (2 * a * i) / 6, x = sin(u) * r, y = my + r * .55 - cos(u) * r; pts.push([x, y, front(x, y) + .004]); } return join(.02, ...pts.slice(1).map((q, i) => rod(pts[i], q, k))); };
   const mouth: Shape = t.mouth === 'grin' ? (x, y, z) => cut(ball(0, my + .05, mz, .15, 1, .95, .3)(x, y, z), my + .05 - y, .03) : t.mouth === 'tiny' ? arc(.055, 1.3, .021) : arc(.13, 1, .026);
-  put('mouth', mouth, face(-.25, .25, my - .2, my + .16), 80);
-  if (t.mouth === 'tooth') put('tooth', ball(.045, my - .045, front(.045, my - .05) + .02, .042, 1, 1.15, .7), face(-.05, .15, my - .15, my + .04), 40);
-  put('talk', ball(0, my - .01, mz, .105, 1, 1, .4), face(-.2, .2, my - .16, my + .15), 50);
-  if (t.extra === 'cheeks' || t.extra === 'both') put('cheeks', pair(dab(w + .13, my + .06, .075, 1.15, .75, .3)), face(-.55, .55, my - .1, my + .2), 80);
-  if ((t.extra === 'belly' || t.extra === 'both') && my > .72) { const y = .42; const zone = ball(0, y, front(0, y), .27, 1.05, .95, 1.5); put('belly', (x, q, z) => -blend(.02 - body(x, q, z), -zone(x, q, z), .03), face(-.4, .4, y - .32, y + .3), 56); }
+  put('mouth', mouth, face(-.2, .2, my - .15, my + .1, mz), 110);
+  if (t.mouth === 'tooth') put('tooth', ball(.045, my - .045, front(.045, my - .05) + .02, .042, 1, 1.15, .7), face(-.03, .12, my - .12, my + .03, mz), 44);
+  put('talk', ball(0, my - .01, mz, .105, 1, 1, .4), face(-.15, .15, my - .15, my + .13, mz), 70);
+  if (t.extra === 'cheeks' || t.extra === 'both') put('cheeks', pair(dab(w + .13, my + .06, .075, 1.15, .75, .3)), face(-w - .25, w + .25, my - .03, my + .15, front(w + .13, my + .06)), 130);
+  if ((t.extra === 'belly' || t.extra === 'both') && my > .72) { const y = .42; const zone = ball(0, y, front(0, y), .27, 1.05, .95, 1.5); put('belly', (x, q, z) => -blend(.02 - body(x, q, z), -zone(x, q, z), .03), [-.36, y - .32, .1, .36, y + .3, 1.1], 72); }
   for (const part of ['bright', 'dark', 'plant', 'accent', 'pale'] as Top[]) if (top[part]) put(part, top[part]!, [-.75, b.top - .45, -.75, .75, b.top + .62, .75], 72);
   const every = [body, ...Object.entries(pieces).filter(([k]) => k !== 'talk').map(([, p]) => p.f)], all: Shape = (x, y, z) => { let d = 9; for (const f of every) d = min(d, f(x, y, z)); return d; };
   const parts: Record<string, THREE.BufferGeometry> = { body: surface(body, [-.98, -.03, -.8, .98, b.top + .62, .8], 78, all) };

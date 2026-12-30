@@ -22,4 +22,4 @@ with sync_playwright() as p:
         im = Image.open(io.BytesIO(base64.b64decode(t.evaluate('n => window.shot(n, 720, false)', n)))).convert('RGBA'); k = 340 / max(im.size); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
         c = Image.new('RGBA', (360, 360)); c.alpha_composite(im, ((360 - im.width) // 2, 352 - im.height)); c.save(out / f'{n.lower()}.webp', quality=86)
     (site / 'img/og.png').write_bytes(base64.b64decode(t.evaluate("n => window.og(n)", ['Waffle', 'Otto', 'Tofu'])))
-    (site / 'img/hero.webp').write_bytes(b''); im = Image.open(io.BytesIO(base64.b64decode(t.evaluate("n => window.shot(n, 900, true)", 'Pebble')))); im.save(site / 'img/hero.webp', quality=86); b.close()
+    b.close()

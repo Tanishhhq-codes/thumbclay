@@ -133,7 +133,7 @@ function squish() {
 }
 type Spring = { x: number; v: number; to: number };
 export class Stage {
-  yaw: number; pitch: number; toYaw: number; toPitch: number; zoom: number; still: boolean; motion: Motion | 'none'; files: string; name?: string; onpress?: () => void; mood?: LiveMood; stopMotion?: boolean; sound?: boolean; voice?: number;
+  yaw: number; pitch: number; toYaw: number; toPitch: number; zoom: number; still: boolean; motion: Motion | 'none'; files: string; name?: string; onpress?: () => void; mood?: LiveMood; stopMotion?: boolean; sound?: boolean; voice?: number; /** Moves the view right and up, in object sizes. */ pan = { x: 0, y: 0 }; private gaze = { x: 0, y: 0, tx: 0, ty: 0 };
   readonly canvas: HTMLCanvasElement;
   /** @internal */ [key: string]: any;
   constructor(canvas: HTMLCanvasElement, o: StageOptions = {}) {
@@ -170,7 +170,7 @@ export class Stage {
   }
   private get parts(): any[] { return this.body.children.filter((m: any) => m !== this.lump); }
   private follow() {
-    addEventListener('pointermove', (e) => { if (this.still || e.pointerType !== 'mouse' || !this.seen || this.held) return; const b = this.canvas.getBoundingClientRect(); this.toYaw = this.baseYaw + THREE.MathUtils.clamp((e.clientX - b.left - b.width / 2) / innerWidth, -1, 1) * 46; this.toPitch = this.basePitch + THREE.MathUtils.clamp((e.clientY - b.top - b.height / 2) / innerHeight, -1, 1) * 16; this.wake(); }, { passive: true, signal: this.off.signal });
+    addEventListener('pointermove', (e) => { if (this.still || e.pointerType !== 'mouse' || !this.seen || this.held) return; const b = this.canvas.getBoundingClientRect(); this.gaze.tx = THREE.MathUtils.clamp((e.clientX - b.left - b.width / 2) / innerWidth * 2, -1, 1); this.gaze.ty = THREE.MathUtils.clamp((b.top + b.height / 2 - e.clientY) / innerHeight * 2, -1, 1); this.toYaw = this.baseYaw + THREE.MathUtils.clamp((e.clientX - b.left - b.width / 2) / innerWidth, -1, 1) * 46; this.toPitch = this.basePitch + THREE.MathUtils.clamp((e.clientY - b.top - b.height / 2) / innerHeight, -1, 1) * 16; this.wake(); }, { passive: true, signal: this.off.signal });
   }
   resize() {
     const p = this.canvas.parentElement!, w = p.clientWidth, h = p.clientHeight, d = Math.min(this.scale, Math.sqrt(1.3e6 / (w * h))); if (!w || !h) return;
@@ -242,7 +242,9 @@ export class Stage {
     if (talk && mouth) { const open = this.mood === 'talking' && this.speech > .06; talk.visible = open; mouth.visible = !open; if (open) { const g = talk.geometry; g.boundingBox ?? g.computeBoundingBox(); const q = g.boundingBox, cy = (q.min.y + q.max.y) / 2, k = .25 + this.speech * .95; talk.scale.set(1.1 - k * .15, k, 1); talk.position.y = cy * (1 - k); }
       const sad = this.mood === 'error', mg = mouth.geometry; mg.boundingBox ?? mg.computeBoundingBox(); const mc = mg.boundingBox.min.y + mg.boundingBox.max.y; mouth.rotation.z = sad ? Math.PI : 0; mouth.position.y = sad ? mc : 0;
       const tooth = part('tooth'); if (tooth) tooth.visible = !sad && !open; if (pupils) pupils.visible = this.touch.uBlink.value < .75;
-      const up = this.mood === 'thinking' ? 1 : 0; this.look = (this.look ?? 0) + (up - (this.look ?? 0)) * Math.min(1, dt * 8); for (const e of [eyes, pupils]) if (e) e.position.set(.03 * this.look, .045 * this.look, 0); }
+      const up = this.mood === 'thinking' ? 1 : 0; this.look = (this.look ?? 0) + (up - (this.look ?? 0)) * Math.min(1, dt * 8); for (const e of [eyes, pupils]) if (e) e.position.set(.03 * this.look, .045 * this.look, 0);
+      // Pupils run ahead of the head when it follows the pointer.
+      const z = this.gaze, k = Math.min(1, dt * 14); z.x += (z.tx - z.x) * k; z.y += (z.ty - z.y) * k; if (pupils) { pupils.position.x += z.x * .034; pupils.position.y += z.y * .03; } }
     if (this.name === 'terminal') { const c = part('caret'); if (c) c.visible = !on || t % 1.1 < .65; }
     if (this.name === 'rocket') { const f = part('flame'); if (f) { const g = f.geometry; g.boundingBox ?? g.computeBoundingBox(); const q = g.boundingBox; about(f, (q.min.x + q.max.x) / 2, q.max.y, (q.min.z + q.max.z) / 2, 1 + (on ? s(t * 23) * .09 + s(t * 37) * .06 : 0)); } }
     if (this.name === 'bulb') { const r = part('rays'); if (r) about(r, 0, 1.2, 0, 1 + (on ? s(t * 2.6) * .05 : 0)); }
@@ -255,7 +257,7 @@ export class Stage {
     const l = Math.max(0, (k - .82) / .18), q = l * l * (3 - 2 * l); this.lump.visible = q > .02; this.lump.scale.setScalar(q); this.lump.position.y = .86 * (1 - q);
     this.eyeY = this.eyeY === undefined ? (this.tall ?? 1.5) / 2 + (this.lift ?? 0) - .05 : this.eyeY + (((this.tall ?? 1.5) / 2 + (this.lift ?? 0) - .05) - this.eyeY) * (this.exact ? 1 : .12);
     const a = this.w / this.h, fit = Math.max(1, 1.02 / a), d = 8.1 * fit / this.zoom, y = this.eyeY; this.cam.aspect = a;
-    const p = rad(this.pitch), t = rad(this.yaw); this.cam.position.set(Math.sin(-t) * Math.cos(p) * d, y + Math.sin(p) * d, Math.cos(t) * Math.cos(p) * d); this.cam.lookAt(0, y, 0); this.cam.updateProjectionMatrix();
+    const p = rad(this.pitch), t = rad(this.yaw); this.cam.position.set(Math.sin(-t) * Math.cos(p) * d, y + Math.sin(p) * d, Math.cos(t) * Math.cos(p) * d); this.cam.lookAt(0, y, 0); if (this.pan.x || this.pan.y) { this.cam.translateX(this.pan.x); this.cam.translateY(this.pan.y); } this.cam.updateProjectionMatrix();
   }
   private sample(i: number, w = this.w, h = this.h) {
     this.sun.shadow.radius = this.moving ? 4.5 : 2; this.sun.shadow.normalBias = this.moving ? 0.07 : 0.045;
