@@ -19,7 +19,7 @@
 <link rel="preload" href="vendor/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="thumbclay/styles.css">
-<link rel="stylesheet" href="css/story.css">
+<link rel="stylesheet" href="css/home.css">
 <script>try{const t=localStorage.getItem('thumbclay.theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <link rel="modulepreload" href="vendor/three.module.min.js">
@@ -36,49 +36,30 @@
 </header>
 
 <div id="view-home">
-<section class="day" id="home">
-  <canvas id="ground" aria-hidden="true"></canvas>
-  <div class="grid">
-  <div class="acts-col">
-    <div class="scene reveal" data-moment="hero">
-      <h1>Clay that reacts to your app</h1>
-      <p>39 objects that wait, cheer, slump and doze along with what your app is doing.</p>
-      <div class="acts-row" role="group" aria-label="Try a mood"><button class="word" data-feel="" aria-pressed="true">Awake</button><button class="word" data-feel="loading" aria-pressed="false">Loading</button><button class="word" data-feel="success" aria-pressed="false">Success</button><button class="word" data-feel="error" aria-pressed="false">Error</button><button class="word" data-feel="sleeping" aria-pressed="false">Asleep</button></div>
-      <div class="acts-row"><button class="btn" id="install"><code>npm i thumbclay</code></button><a class="link" href="#docs">Read the docs</a></div>
-    </div>
-    <div class="scene reveal" data-moment="wake">
-      <time>8:00</time><h2>It wakes with your users</h2>
-      <p>Light follows the hour, and a small buddy in the corner stirs when someone comes back.</p>
-      <pre><code>const { light } = useClayTime();
-&lt;ClayBuddy /&gt;</code></pre>
-    </div>
-    <div class="scene reveal" data-moment="work">
-      <time>11:00</time><h2>It works while you wait</h2>
-      <p>One hook turns any promise into loading, then success or error.</p>
-      <div class="demo-row"><button class="btn" id="save">Save changes</button><span class="tcl tcl-hop" id="loader" hidden><img src="img/press/robot.webp" alt="" style="--i:0"><img src="img/press/rocket.webp" alt="" style="--i:1"><img src="img/press/donut.webp" alt="" style="--i:2"></span><span class="say-state" id="saved" role="status"></span></div>
-      <pre><code>const { mood, track } = useClayStatus();
-track(save());</code></pre>
-    </div>
-    <div class="scene reveal" data-moment="break">
-      <time>14:00</time><h2>It takes the hit with you</h2>
-      <p>Errors and dead connections get a face, not a grey box.</p>
-      <div class="demo-row"><button class="btn" id="offline" aria-pressed="false">Go offline</button><span class="say-state" id="net" role="status"></span></div>
-      <pre><code>&lt;ClayState kind="offline" /&gt;</code></pre>
-    </div>
-    <div class="scene reveal" data-moment="ship">
-      <time>18:00</time><h2>It celebrates the send</h2>
-      <p>One object squashes into a ball and comes out as another.</p>
-      <div class="demo-row"><span style="position:relative"><span class="tc-lump" id="lump" style="display:inline-block;position:relative;--tc-lump:#b9a3dc"><span class="tc"><img src="img/press/envelope.webp" alt="" style="width:110px;height:110px"></span><i></i></span><span class="tc-confetti" id="burst" aria-hidden="true"></span></span><button class="btn" id="send">Send it</button></div>
-      <pre><code>&lt;ClayLump name={sent ? "star" : "envelope"} /&gt;</code></pre>
-    </div>
-    <div class="scene reveal" data-moment="sleep">
-      <time>23:00</time><h2>Then it sleeps</h2>
-      <p>Slow, stepped movement, like real claymation.</p>
-      <pre><code>&lt;Clay3D name="robot" mood="sleeping" stopMotion /&gt;</code></pre>
-    </div>
+<section class="heap clear-top" id="home">
+  <div class="open">
+    <h1>Put some clay in&nbsp;your&nbsp;app</h1>
+    <p>39 squishy objects for React and the web. Throw them around, or tap one to make it big.</p>
+    <div class="do"><button class="btn" id="install"><code>npm i thumbclay</code></button><code id="bigcode">&lt;Robot /&gt;</code></div>
   </div>
-  <div class="actor"><img id="herostill" src="img/hero.webp" alt="" fetchpriority="high"><canvas id="heroclay" tabindex="0" role="img" aria-label="A clay robot. Press it to dent it, drag to turn it."></canvas></div>
-  </div>
+  <div class="big" id="big"><img id="herostill" src="img/hero.webp" alt="" fetchpriority="high"><canvas id="heroclay" tabindex="0" role="img" aria-label="A big clay robot. Press it to dent it, drag to turn it."></canvas></div>
+  <div class="pile" id="pile" aria-hidden="true"></div>
+</section>
+
+<section class="react" id="moods-home">
+  <h2><span>Your app is</span> <span id="moodword">loading.</span></h2>
+  <ul class="crowd" id="crowd" aria-hidden="true"><li style="--i:0"><thumb-clay files="." name="robot" mood="loading"></thumb-clay></li><li style="--i:1"><thumb-clay files="." name="mushroom" mood="loading"></thumb-clay></li><li style="--i:2"><thumb-clay files="." name="computer" mood="loading"></thumb-clay></li><li style="--i:3"><thumb-clay files="." name="flower" mood="loading"></thumb-clay></li><li style="--i:4"><thumb-clay files="." name="rocket" mood="loading"></thumb-clay></li><li style="--i:5"><thumb-clay files="." name="cactus" mood="loading"></thumb-clay></li></ul>
+  <div class="moods" id="moods" role="group" aria-label="Mood"><button data-mood="loading" aria-pressed="true">Loading</button><button data-mood="success" aria-pressed="false">Success</button><button data-mood="error" aria-pressed="false">Error</button><button data-mood="sleeping" aria-pressed="false">Sleeping</button><code id="moodcode">&lt;Robot mood="loading" /&gt;</code></div>
+</section>
+
+<section class="kit">
+  <h2>The dull bits, already made</h2>
+  <ul>
+    <li><h3>Waiting</h3><div class="tell"><p>A loader made from any three objects.</p><code>&lt;ClayLoader variant="hop" /&gt;</code></div><div class="live"><span class="tcl tcl-hop"><img src="img/press/robot.webp" alt="" style="--i:0"><img src="img/press/rocket.webp" alt="" style="--i:1"><img src="img/press/donut.webp" alt="" style="--i:2"></span></div></li>
+    <li><h3>Sending</h3><div class="tell"><p>Change the name and one object squashes into the next.</p><code>&lt;ClayLump name={sent ? "star" : "envelope"} /&gt;</code></div><div class="live"><span class="tc-lump" id="lump" style="display:inline-block;position:relative;--tc-lump:#b9a3dc"><span class="tc"><img src="img/press/envelope.webp" alt=""></span><i></i></span><button class="btn" id="send">Send</button></div></li>
+    <li><h3>Finding nothing</h3><div class="tell"><p>Empty, offline, error and missing pages, with words you can change.</p><code>&lt;ClayState kind="not-found" /&gt;</code></div><div class="live"><thumb-clay files="." name="magnifier" size="140" motion="idle"></thumb-clay><p>We looked everywhere.</p></div></li>
+    <li><h3>Hanging around</h3><div class="tell"><p>A small friend that dozes off when nobody is there.</p><code>&lt;ClayBuddy name="mushroom" /&gt;</code></div><div class="live"><thumb-clay files="." id="budpic" name="mushroom" size="140"></thumb-clay><p id="budsays"></p></div></li>
+  </ul>
 </section>
 
 <section class="library" id="library">
@@ -135,11 +116,8 @@ track(save());</code></pre>
 <main id="view-docs" class="docs" hidden></main>
 
 <footer>
-  <div class="day sign" style="--sky:#2f4066">
-    <img class="peek" src="img/press/cactus.webp" alt="">
-    <span class="wordmark">thumbclay</span>
-    <div class="acts-row"><button class="btn" id="install2"><code>npm i thumbclay</code></button><a class="link" href="#docs">Read the docs</a></div>
-  </div>
+  <div class="land"><div class="pile" id="landing" aria-hidden="true"></div><span class="word" id="word" aria-hidden="true">thumbclay</span>
+    <div class="do"><button class="btn" id="install2"><code>npm i thumbclay</code></button><a class="plain" href="#docs">Read the docs</a></div></div>
   <div class="base"><span>Thumbclay</span><nav aria-label="Footer"><a href="#library">Library</a><a href="#playground">Playground</a><a href="#scenes">Scenes</a><a href="#docs">Docs</a><a href="https://github.com/Tanishhhq-codes/thumbclay">GitHub</a></nav></div>
 </footer>
 
@@ -149,7 +127,6 @@ track(save());</code></pre>
   <div class="acts"><button class="btn small" id="s-copy">Copy code</button><button class="btn soft small" id="s-link">Copy link</button><button class="btn soft small" id="s-img">Picture</button><button class="btn soft small" id="s-glb">GLB</button><button class="btn soft small" id="s-play">Open in playground</button><a class="btn soft small" id="s-page" href="/o/robot/">Its own page</a></div>
   <button class="x" id="s-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
-<div class="buddy" id="buddy" aria-hidden="true" hidden><span class="tc"><span class="tc-body" style="position:absolute;inset:0"><img src="img/press/robot.webp" alt=""></span></span></div>
 <div class="note" id="note" role="status"></div>
 <script type="module" src="js/app.js"></script>
 </body>

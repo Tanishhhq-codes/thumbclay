@@ -1,10 +1,10 @@
-// The page: story, library, playground, scenes, docs.
+// The page: heap, moods, parts, library, playground, scenes, docs.
 import { finishes, lights, palettes } from '../thumbclay/catalog.js';
 import { objects } from '../thumbclay/data.js';
 import { avatarFor } from '../thumbclay/avatar.js';
 import { docs } from './docs.js';
 import { sceneBuilder } from './scene.js';
-import { story } from './story.js';
+import { home } from './home.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, by = (l, id) => l.find((x) => x.id === id) ?? l[0], catalog = objects.map((o) => ({ ...o, id: o.name })), info = (id) => catalog.find((o) => o.id === id), framed = window.top !== window;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, nice = (s) => (s[0].toUpperCase() + s.slice(1)).replace(/(\d+)$/, ' $1'), pressed = (box, id) => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === id));
@@ -148,10 +148,9 @@ let Stage = null;
 function small(id, name, next) { const s = new Stage($(id), { files: '.', zoom: 1.12, still: calm, motion: 'idle' }); let i = 0; s.controls(); s.set({ name }); s.onpress = () => { i = (i + 1) % next.length; s.become({ name: next[i] }); }; return s; }
 paint(); route(true);
 const loadStage = async () => (await import('../thumbclay/stage.js')).Stage;
-story({ copy, loadStage }).catch((e) => console.warn(e));
+home({ copy, objects, loadStage }).catch((e) => console.warn(e));
 try {
   ({ Stage } = await import('../thumbclay/stage.js'));
-  const still = $('herostill'); const reveal = () => { if (!hero.n) return requestAnimationFrame(reveal); still.classList.add('gone'); setTimeout(() => still.remove(), 400); last = Date.now(); };
   stage = new Stage($('clay'), { files: '.', still: calm }); stage.controls(); window.thumbclay = stage; shown.light = null; paint();
   $('clay').addEventListener('pointerdown', () => $('tip').classList.add('off'), { once: true });
   route(false);
