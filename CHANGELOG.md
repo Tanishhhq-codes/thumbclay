@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `ClayLoader` with hop, orbit and morph animations.
+- Clay confetti on the success state.
 - `ClayState`: ready-made loading, empty, success, error, not-found and offline states.
 - `stopMotion` for claymation-style movement, and an optional squish `sound` for live 3D.
 - Moods for live 3D: `mood="loading"`, `"success"`, `"error"` or `"sleeping"`.

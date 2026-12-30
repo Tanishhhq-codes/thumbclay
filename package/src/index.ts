@@ -3,6 +3,8 @@ export { Clay } from './picture.js';
 export { ClayAvatar } from './clay-avatar.js';
 export type { ClayAvatarProps } from './clay-avatar.js';
 export { avatarFor } from './avatar.js';
+export { ClayLoader } from './clay-loader.js';
+export type { ClayLoaderProps } from './clay-loader.js';
 export { ClayState } from './clay-state.js';
 export type { ClayStateProps, StateKind } from './clay-state.js';
 export { ClayScene } from './clay-scene.js';

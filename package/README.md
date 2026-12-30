@@ -83,6 +83,16 @@ import "thumbclay/styles.css";
 
 The kinds are `loading`, `empty`, `success`, `error`, `not-found` and `offline`.
 
+## Loaders
+
+```jsx
+<ClayLoader />
+<ClayLoader variant="orbit" />
+<ClayLoader variant="morph" items={["coffee", "donut", "pizza"]} />
+```
+
+`ClayState kind="success"` also throws a little clay confetti; `confetti={false}` turns it off.
+
 ## Stop motion and sound
 
 `stopMotion` makes pictures, states and live 3D move like claymation. On `<thumb-clay>` it is `stop-motion`. `<Clay3D sound />` adds a soft squish when pressed; it is off by default.

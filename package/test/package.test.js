@@ -80,6 +80,17 @@ test('ready-made states have text, a mood and a fitting role', () => {
   assert.match(renderToStaticMarkup(h(thumbclay.Robot, { stopMotion: true })), /tc-stop/);
 });
 
+test('the loader is announced and confetti only follows success', () => {
+  for (const variant of ['hop', 'orbit', 'morph']) {
+    const html = renderToStaticMarkup(h(thumbclay.ClayLoader, { variant, items: ['star'] }));
+    assert.match(html, new RegExp(`tcl-${variant}`));
+    assert.match(html, /role="status" aria-label="Loading"/);
+    assert.equal(html.match(/<img /g).length, 3);
+  }
+  assert.match(renderToStaticMarkup(h(thumbclay.ClayState, { kind: 'success' })), /tc-confetti/);
+  assert.ok(!renderToStaticMarkup(h(thumbclay.ClayState, { kind: 'error' })).includes('tc-confetti'));
+});
+
 test('every object has its own page and link preview on the website', () => {
   for (const o of objects) {
     const page = fs.readFileSync(new URL(`../../site/o/${o.name}/index.html`, import.meta.url), 'utf8');

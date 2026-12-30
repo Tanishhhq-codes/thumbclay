@@ -16,6 +16,7 @@ ${table(['Prop', 'Default', 'What it does'], [['<code>size</code>', '96', 'Width
 <h3>Palettes</h3>${box('<Mushroom palette="toybox" />')}${show(['press', 'garden'].map((p) => [el('mushroom', `size="92" palette="${p}"`), p]))}<p>The set is press, pastel, toybox, seaside, garden and porcelain. Try them all in the <a href="#library">library</a>. Named objects carry the press colours, and the other five load as image files.</p>
 <h3>Moods</h3>${box('<Robot mood="loading" />')}${show(['loading', 'success', 'error', 'sleeping'].map((m) => [el('robot', `size="92" mood="${m}"`), m]))}
 <h3>Ready-made states</h3><p><code>ClayState</code> is a whole screen state: loading, empty, success, error, not-found or offline. Put your buttons inside.</p>${box('<ClayState kind="empty" title="No invoices yet">\n  <button>Create one</button>\n</ClayState>')}
+<h3>Loaders</h3>${box('<ClayLoader />\n<ClayLoader variant="orbit" />\n<ClayLoader variant="morph" />')}
 <h3>By name</h3><p>When the name comes from your data, use <code>Clay</code>. It loads the picture as a file, so it adds nothing to your bundle for each object.</p>${box(`import { Clay } from "thumbclay";
 
 <Clay name={project.icon} size={64} />`)}</section>

@@ -42,3 +42,16 @@
 @keyframes tc-sleeping{0%,100%{transform:rotate(-5deg) scale(1.02,.95)}50%{transform:rotate(-5deg) scale(1,.98)}}
 .tc-stop .tc-body,.tc-stop .tc-shadow{animation-timing-function:steps(3,end)!important}
 @media(prefers-reduced-motion:reduce){.tc *{animation:none!important;transition:none!important}}
+.tcl{position:relative;display:inline-block;line-height:0}
+.tcl img{position:absolute;width:var(--tcl-size);height:var(--tcl-size)}
+.tcl-hop img{left:calc(var(--i)*var(--tcl-size));bottom:0;transform-origin:50% 94%;animation:tcl-hop 1.1s ease-in-out calc(var(--i)*.15s) infinite}
+.tcl-orbit img,.tcl-morph img{left:calc(50% - var(--tcl-size)/2);top:calc(50% - var(--tcl-size)/2)}
+.tcl-orbit img{animation:tcl-orbit 2.4s linear calc(var(--i)*-.8s) infinite}
+.tcl-morph img{opacity:0;transform-origin:50% 94%;animation:tcl-morph 2.7s ease-in-out calc(var(--i)*.9s - 2.7s) infinite}
+.tc-confetti{position:absolute;left:50%;top:50%;pointer-events:none}
+.tc-confetti i{position:absolute;width:9px;height:9px;margin:-4px;border-radius:40%;opacity:0;animation:tc-confetti 1.1s cubic-bezier(.2,.7,.4,1) .2s}
+@keyframes tcl-hop{0%,60%,100%{transform:translateY(0) scale(1)}8%{transform:translateY(0) scale(1.14,.82)}30%{transform:translateY(-36%) scale(.92,1.1)}50%{transform:translateY(0) scale(1.1,.88)}}
+@keyframes tcl-orbit{from{transform:rotate(0) translateY(-72%) rotate(0)}to{transform:rotate(360deg) translateY(-72%) rotate(-360deg)}}
+@keyframes tcl-morph{0%{opacity:1;transform:scale(1.35,.5)}7%{opacity:1;transform:scale(.88,1.16)}12%{opacity:1;transform:scale(1.06,.95)}17%,27%{opacity:1;transform:scale(1)}33.2%{opacity:1;transform:scale(1.35,.5)}33.4%,100%{opacity:0;transform:scale(1)}}
+@keyframes tc-confetti{0%{opacity:1;transform:translate(0,0) scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(200deg) scale(1)}}
+@media(prefers-reduced-motion:reduce){.tcl img,.tc-confetti i{animation:none!important}.tcl-morph img:first-child{opacity:1}.tcl-orbit img:not(:first-child){display:none}}
