@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Moods for live 3D: `mood="loading"`, `"success"`, `"error"` or `"sleeping"`.
+- The same moods for pictures, `ClayAvatar`, `ClayScene` items and `<thumb-clay>`.
+- Fixed a console error when a live object's canvas had no size yet.
 
 ## 0.3.1
 

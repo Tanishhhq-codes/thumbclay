@@ -9,12 +9,12 @@ export function setFiles(from) { find = typeof from === 'string' ? inFolder(from
 const Base = (typeof HTMLElement === 'undefined' ? class {
 } : HTMLElement);
 export class ThumbClay extends Base {
-    static observedAttributes = ['name', 'size', 'palette', 'motion', 'play', 'press', 'shadow', 'label', 'files'];
+    static observedAttributes = ['name', 'size', 'palette', 'motion', 'mood', 'play', 'press', 'shadow', 'label', 'files'];
     connectedCallback() { this.draw(); }
     attributeChangedCallback() { if (this.isConnected)
         this.draw(); }
     draw() {
-        const at = (k) => this.getAttribute(k), name = at('name') ?? '', o = objects.find((x) => x.name === name), root = this.shadowRoot ?? this.attachShadow({ mode: 'open' }), m = at('motion'), kind = m === 'idle' ? o?.idle : m;
+        const at = (k) => this.getAttribute(k), name = at('name') ?? '', o = objects.find((x) => x.name === name), root = this.shadowRoot ?? this.attachShadow({ mode: 'open' }), m = at('motion'), mood = at('mood'), kind = mood ? undefined : m === 'idle' ? o?.idle : m, shut = mood === 'sleeping' && o?.second === 'blink';
         if (!o) {
             root.replaceChildren();
             return;
@@ -33,7 +33,7 @@ export class ThumbClay extends Base {
         }
         else if (!this.hasAttribute('role'))
             this.setAttribute('aria-hidden', 'true');
-        box.className = ['tc', kind && `tc-${kind}`, at('play') === 'hover' && 'tc-on-hover', this.hasAttribute('press') && 'tc-press'].filter(Boolean).join(' ');
+        box.className = ['tc', kind && `tc-${kind}`, mood && `tc-mood-${mood}`, at('play') === 'hover' && 'tc-on-hover', this.hasAttribute('press') && 'tc-press'].filter(Boolean).join(' ');
         box.style.setProperty('--tc-at', `${(-h / 200).toFixed(2)}s`);
         if (this.hasAttribute('shadow')) {
             const i = document.createElement('i');
@@ -44,8 +44,8 @@ export class ThumbClay extends Base {
             i.loading = 'lazy'; i.src = (at('files') ? inFolder(at('files')) : find)(at('palette') ?? 'press', `${name}${f}.webp`); body.append(i); };
         body.className = 'tc-body';
         add('');
-        if (kind && o.second)
-            add('-2', `tc-second tc-${o.second}`);
+        if ((kind && o.second) || shut)
+            add('-2', `tc-second tc-${shut ? 'shut' : o.second}`);
         box.append(body);
         root.replaceChildren(style, box);
     }

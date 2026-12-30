@@ -66,6 +66,8 @@ Give it a `mood` to show what your app is doing:
 <Clay3D name="robot" mood={saving ? "loading" : error ? "error" : "success"} />
 ```
 
+Pictures, `ClayAvatar`, scene items and `<thumb-clay mood="success">` take the same `mood`; they need `thumbclay/styles.css` (the element carries its own).
+
 `loading` wobbles, `success` hops, `error` shakes its head and slumps, `sleeping` dozes. Leave it out to go back to normal.
 
 ## Any framework

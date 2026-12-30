@@ -242,7 +242,7 @@ export class Stage {
   private present() { this.quad.material = this.show; this.show.uniforms.t.value = this.sum.texture; this.show.uniforms.n.value = this.n; this.r.setRenderTarget(null); this.r.clear(); this.r.render(this.quad, this.flat); }
   wake() { this.n = 0; if (!this.on) { this.on = true; this.last = performance.now(); requestAnimationFrame(this.tick); } }
   private tick(t: number) {
-    if (!this.seen || !this.name || this.busy || this.gone) { this.on = false; return; }
+    if (!this.seen || !this.name || !this.sum || this.busy || this.gone) { this.on = false; return; }
     // Never above 60 frames a second, and 30 while only the gentle idle motion runs.
     const touched = this.held || this.ball.to || this.ball.x > .01 || this.dent.v || this.pop.v || Math.abs(this.toYaw - this.yaw) > .03;
     const gap = this.moving && !touched ? 33 : 16.7;

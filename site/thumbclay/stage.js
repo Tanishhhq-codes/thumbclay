@@ -475,7 +475,7 @@ export class Stage {
         requestAnimationFrame(this.tick);
     } }
     tick(t) {
-        if (!this.seen || !this.name || this.busy || this.gone) {
+        if (!this.seen || !this.name || !this.sum || this.busy || this.gone) {
             this.on = false;
             return;
         }

@@ -30,4 +30,14 @@
 @keyframes tc-blink-off{0%{opacity:1}94%{opacity:0}98%{opacity:1}}
 @keyframes tc-swap{0%{opacity:0}60%{opacity:1}}
 @keyframes tc-swap-off{0%{opacity:1}60%{opacity:0}}
+.tc-mood-loading .tc-body{animation:tc-loading 1.2s ease-in-out infinite}
+.tc-mood-success .tc-body{animation:tc-success 1.2s ease-out}
+.tc-mood-error .tc-body{transform:rotate(-3deg) scale(1.04,.9);animation:tc-error .8s ease-in-out}
+.tc-mood-sleeping .tc-body{transform:rotate(-5deg) scale(1.02,.95);animation:tc-sleeping 3.8s ease-in-out infinite}
+.tc .tc-shut{opacity:1!important}
+.tc-body:has(.tc-shut)>img:first-child{opacity:0}
+@keyframes tc-loading{0%,100%{transform:rotate(-6deg) scale(1,.97)}50%{transform:rotate(6deg) scale(.98,1.03)}}
+@keyframes tc-success{0%,50%,100%{transform:translateY(0) scale(1.08,.9)}25%{transform:translateY(-18%) scale(.94,1.08)}72%{transform:translateY(-8%) scale(.97,1.04)}90%{transform:translateY(0) scale(1)}100%{transform:translateY(0) scale(1)}}
+@keyframes tc-error{0%{transform:rotate(0)}15%{transform:translateX(-8%) rotate(-5deg)}35%{transform:translateX(7%) rotate(4deg)}55%{transform:translateX(-5%) rotate(-3deg)}75%{transform:translateX(3%) rotate(2deg)}100%{transform:rotate(-3deg) scale(1.04,.9)}}
+@keyframes tc-sleeping{0%,100%{transform:rotate(-5deg) scale(1.02,.95)}50%{transform:rotate(-5deg) scale(1,.98)}}
 @media(prefers-reduced-motion:reduce){.tc *{animation:none!important;transition:none!important}}

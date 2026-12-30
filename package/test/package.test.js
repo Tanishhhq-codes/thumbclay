@@ -61,6 +61,15 @@ test('the live 3D files ship the mood reactions', () => {
   for (const m of ['loading', 'success', 'error', 'sleeping']) assert.ok(js.includes(`'${m}'`), m);
 });
 
+test('pictures, avatars and scenes take a mood', () => {
+  const robot = renderToStaticMarkup(h(thumbclay.Robot, { mood: 'sleeping', motion: 'idle' }));
+  assert.match(robot, /tc-mood-sleeping/);
+  assert.match(robot, /tc-shut/);
+  assert.ok(!robot.includes('tc-breathe') && !robot.includes('tc-float'));
+  assert.match(renderToStaticMarkup(h(thumbclay.ClayAvatar, { name: 'ada', mood: 'success' })), /tc-mood-success/);
+  assert.match(renderToStaticMarkup(h(thumbclay.ClayScene, { items: [{ name: 'robot', x: 50, y: 50, size: 30, mood: 'error' }] })), /tc-mood-error/);
+});
+
 test('every object has its own page and link preview on the website', () => {
   for (const o of objects) {
     const page = fs.readFileSync(new URL(`../../site/o/${o.name}/index.html`, import.meta.url), 'utf8');
